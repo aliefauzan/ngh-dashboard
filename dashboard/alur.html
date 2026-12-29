@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riwayat produksi · ngh-vid</title>
+<link rel="stylesheet" href="/gaya.css">
+<style>
+  /* Kerangka, tombol dan warna dasar dari gaya.css. Warna tokoh = warna caption di video, digelapkan supaya kebaca di atas putih.
+     Bentuk (bukan warna saja) membedakan gagal dan perlu dilihat. */
+  :root {
+    --naskah: #3987e5; --goldfish: #d95926; --suara: #199e70; --frame: #c98500; --audit: #d55181; --mata: #008300; --render: #9085e9; --kirim: #e66767;
+    --lab: 142px; --gap: 28px; --top: 84px; --pad: 18px;
+  }
+  h1, h2, h3, p, ol, ul { margin: 0; padding: 0; } ol, ul { list-style: none; } a { color: inherit; } b { font-weight: 600; color: var(--ink); } button { cursor: pointer; }
+  .num { font-variant-numeric: tabular-nums; }
+  [hidden] { display: none !important; }
+
+  header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px 14px; min-height: var(--top); padding: 14px var(--gap); background: radial-gradient(62% 330px at 80% -6px, var(--arc)) no-repeat var(--bg); }
+  header h1 { overflow: hidden; color: var(--ink); font-size: 24px; font-weight: 600; line-height: 30px; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; } header .ttl { min-width: 0; } header .ttl p { color: var(--mute); font-size: 14px; line-height: 20px; }
+  .btn[aria-pressed=true], .btn[aria-selected=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  #ep { display: none; min-width: 0; max-width: 300px; padding-right: 6px; } .shell.mini #ep { display: block; }
+  .live { margin-left: auto; display: flex; gap: 8px; min-width: 0; overflow: hidden; }
+  .live .btn { min-width: 0; }
+  .live .btn span { overflow: hidden; text-overflow: ellipsis; }
+  .spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--blue); border-right-color: transparent; animation: spin .9s linear infinite; flex: none; }
+  .wait .spin { animation: none; border-style: dotted; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+
+  #isi { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; max-width: 1680px; margin: 0 auto; padding: 0 var(--gap) 60px; }
+
+  /* Monitor: satu video, satu jam untuk semua tahap */
+  aside { position: sticky; top: calc(var(--top) + 6px); align-self: start; display: grid; gap: 14px; }
+  .screen { position: relative; aspect-ratio: 9/16; max-height: calc(100vh - 440px); min-height: 220px; margin: 0 auto; width: auto; max-width: 100%; background: var(--sunk); border-radius: 14px; overflow: hidden; }
+  .screen video { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .screen p { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: var(--mute); }
+  .transport { display: flex; align-items: center; gap: 10px; }
+  .play { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--glow); color: #fff; display: grid; place-items: center; flex: none; transition: transform .12s var(--ease); }
+  .play:active { transform: scale(.95); } .play:disabled { opacity: .4; } .play svg { fill: currentColor; stroke: none; width: 18px; height: 18px; }
+  .clock { color: var(--ink); font: 600 18px/24px var(--round); letter-spacing: -.012em; } .clock small { display: block; color: var(--mute); font: 400 12px/1.4 var(--sans); }
+  .now { min-height: 66px; padding: 12px 14px; border-radius: 12px; background: var(--soft); color: var(--ink); font-size: 14px; line-height: 20px; } .now b { display: block; color: var(--c, var(--ink)); font-size: 13px; }
+  nav a { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border-radius: 9px; text-decoration: none; font-size: 14px; }
+  nav a[aria-current=true] { color: var(--ink); background: var(--active); font-weight: 600; }
+  nav a span:last-child { color: var(--mute); font-size: 12px; }
+  .st { width: 10px; height: 10px; margin: 0 auto; border-radius: 50%; border: 2px solid var(--dim); }
+  .st.done { background: var(--ok); border-color: var(--ok); } .st.warn { border-color: var(--warn); } .st.bad { border-radius: 1px; background: var(--bad); border-color: var(--bad); transform: rotate(45deg) scale(.85); }
+  .st.run { border-color: var(--blue); border-right-color: transparent; animation: spin .9s linear infinite; }
+
+  /* Alur: semua baris berbagi satu garis waktu, dengan satu garis putar dari atas sampai bawah */
+  #flow { position: relative; min-width: 0; }
+  #head { position: absolute; z-index: 3; left: calc(var(--lab) + var(--pad)); right: var(--pad); top: 0; bottom: 32px; pointer-events: none; }
+  #head i { position: absolute; left: 0; top: 0; bottom: 0; width: 1.5px; background: var(--ink); will-change: transform; }
+  .row { display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); align-items: center; }
+  .row > .l { padding-right: 12px; font-size: 13px; color: var(--mute); line-height: 1.3; min-width: 0; } .row > .l b { font-weight: 500; }
+  .axis { position: relative; cursor: text; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  #ruler { position: sticky; top: var(--top); z-index: 6; margin-bottom: 10px; padding: 0 var(--pad); background: var(--bg); border-bottom: 1px solid var(--line); }
+  #ruler .axis { height: 32px; cursor: ew-resize; }
+  #ruler .tick { position: absolute; bottom: 0; height: 8px; border-left: 1px solid var(--line-strong); font-size: 12px; color: var(--mute); }
+  #ruler .tick span { position: absolute; bottom: 8px; left: 0; transform: translateX(-50%); line-height: 18px; } #ruler .tick:first-child span { transform: none; } #ruler .tick:last-of-type span { white-space: nowrap; }
+  #ruler .knob { position: absolute; bottom: 0; left: -5px; width: 11px; height: 11px; border-radius: 3px; background: var(--ink); }
+
+  #flow section { position: relative; margin-bottom: 14px; padding: 0 var(--pad) 18px; border: 1px solid var(--line); border-radius: 14px; scroll-margin-top: calc(var(--top) + 42px); }
+  #flow section:empty { display: none; } #flow section::before { content: ""; position: absolute; z-index: 4; left: 14px; right: 14px; top: -15px; height: 14px; background: var(--bg); } #flow section::after { content: ""; position: absolute; z-index: 4; left: 14px; right: 14px; bottom: 0; height: 18px; background: var(--bg); }
+  .sh { position: relative; z-index: 4; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 14px 0 12px; border-radius: 14px; background: var(--bg); }
+  h2 { font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -.006em; color: var(--ink); }
+  .sh p { flex: 1 1 200px; color: var(--mute); font-size: 13px; line-height: 20px; } .sh .btn { align-self: center; min-height: 28px; margin: -4px 0; padding: 0 11px; }
+  /* isi yang tidak ikut garis waktu menutupi garis putar; jaraknya padding, supaya tidak ada sisa garis di sela-selanya */
+  .off { position: relative; z-index: 4; background: var(--bg); box-shadow: -1px 0 0 var(--bg); }
+  .note.off { background: var(--warn-bg); box-shadow: 0 12px 0 var(--bg); }
+  .note { margin: 0 0 12px; padding: 8px 12px; border-radius: 9px; background: var(--warn-bg); color: #6b4000; font-size: 13px; }
+  .none { padding: 16px; border: 1px dashed var(--line-strong); border-radius: 8px; color: var(--mute); }
+
+  /* naskah */
+  .lane { height: 28px; } .lane + .lane, .row + .row .lane { margin-top: 0; }
+  .lane::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--line); }
+  .blk { position: absolute; top: 3px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: var(--c); color: #fff; font-size: 11px; line-height: 22px; font-weight: 600; overflow: hidden; opacity: .55; transition: opacity .12s; }
+  .blk:hover, .blk.on { opacity: 1; } .blk i { position: absolute; top: 0; bottom: 0; border-left: 1.5px solid #fff; }
+  .who { color: var(--c); font-weight: 600; font-size: 13px; }
+  .beats { height: 30px; } .beats span { position: absolute; top: 6px; padding-left: 4px; border-left: 1px solid var(--dim); font-size: 12px; line-height: 18px; color: var(--mute); white-space: nowrap; } .beats span.s { display: none; }
+
+  /* suara */
+  .roles { display: flex; flex-wrap: wrap; gap: 6px; margin-left: var(--lab); padding-bottom: 12px; }
+  .roles .btn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c, transparent); } .roles .btn:first-child::before { display: none; }
+  canvas { display: block; width: 100%; }
+  #cv { height: 262px; cursor: pointer; }
+  .vl { align-self: stretch; position: relative; } .vl span { position: absolute; left: 0; right: 12px; }
+  .pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: center; min-height: 62px; margin: 12px 0 0 var(--lab); padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); border-color: transparent; box-shadow: 0 -13px 0 var(--bg), -1px -13px 0 var(--bg); outline: 4px solid var(--bg); }
+  .pick .btns { display: flex; gap: 8px; } .pick small { display: block; font-size: 13px; color: var(--mute); overflow-wrap: anywhere; }
+
+  /* frame */
+  .segs { height: 26px; } .pot { position: absolute; top: 1px; bottom: 1px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); font-size: 12px; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .film { height: 104px; margin-top: 8px; display: flex; overflow: hidden; border-radius: 10px; background: var(--sunk); }
+  .cell { flex: 1 1 0; height: 100%; background-repeat: no-repeat; border-right: 1px solid var(--bg); }
+  .loupe { margin-left: var(--lab); padding-top: 20px; }
+  .loupe h3, .sub { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 8px; } .loupe h3 span { font-weight: 400; color: var(--mute); }
+  .loupe .pic { aspect-ratio: 1440/320; background: var(--sunk); border-radius: 14px; overflow: hidden; } .loupe img { display: block; width: 100%; height: 100%; transition: opacity .12s; } .loupe.busy img { opacity: .5; }
+  .loupe ol { display: grid; grid-template-columns: repeat(8, 1fr); margin-top: 4px; font-size: 12px; color: var(--mute); text-align: center; }
+  details { margin-left: var(--lab); padding-top: 16px; } summary { cursor: pointer; width: max-content; max-width: 100%; color: var(--ink2); font-size: 13px; padding: 6px 0; } summary:hover { color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 4px; margin-top: 8px; }
+  .grid button { position: relative; aspect-ratio: 9/16; padding: 0; border: 0; border-radius: 3px; background-repeat: no-repeat; } .grid span { position: absolute; left: 3px; top: 1px; font-size: 11px; color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000; }
+  .work { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 210px)); gap: 16px; margin-left: var(--lab); padding-bottom: 20px; } .work h3 { grid-column: 1/-1; font-size: 14px; color: var(--ink); font-weight: 600; }
+  .work .pic { aspect-ratio: 9/16; background: var(--sunk); border-radius: 14px; overflow: hidden; } .work img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bar { height: 4px; margin: 8px 0 4px; border-radius: 2px; background: var(--line); overflow: hidden; } .bar i { display: block; height: 100%; background: var(--blue); transform-origin: 0 0; transition: transform .6s linear; }
+  .work small { font-size: 12px; color: var(--mute); }
+
+  /* gabung */
+  .trk { height: 44px; } .trk canvas { height: 44px; transition: opacity .15s; } .trk.mute canvas { opacity: .18; }
+  .tog { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--ink); font-size: 13px; text-align: left; } .tog svg { color: var(--mute); } .tog[aria-pressed=false] { color: var(--mute); text-decoration: line-through; } .tog small { color: var(--mute); font-size: 12px; } .tog:disabled { cursor: default; }
+  .mix { margin-top: 10px; } .mix .axis { height: 60px; border-radius: 10px; background: var(--soft); overflow: hidden; } .mix canvas { height: 58px; }
+  .ghost { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 12px 0; margin-left: var(--lab); padding-top: 20px; }
+  .steps li { position: relative; padding-right: 30px; } .steps li:not(:last-child)::after { content: ""; position: absolute; right: 13px; top: 8px; width: 7px; height: 7px; border: solid var(--dim); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  .steps b { display: block; font: 700 18px/1.4 var(--round); } .steps span { font-size: 13px; color: var(--mute); }
+
+  /* review */
+  .chk { height: 28px; } .chk::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--line); }
+  .mk { position: absolute; top: 2px; width: 24px; height: 24px; margin-left: -12px; padding: 0; border: 0; background: none; display: grid; place-items: center; z-index: 5; }
+  .mk::before { content: ""; width: 9px; height: 9px; border: 2px solid var(--warn); border-radius: 50%; background: var(--bg); transition: transform .12s var(--ease); } .mk.bad::before { border-color: var(--bad); background: var(--bad); border-radius: 1px; transform: rotate(45deg); }
+  .mk:hover::before, .mk[aria-pressed=true]::before { transform: scale(1.4); } .mk.bad:hover::before, .mk.bad[aria-pressed=true]::before { transform: rotate(45deg) scale(1.4); }
+  .res { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; } .res .ok { color: var(--ok); } .res .bad { color: var(--bad); } .res .look { color: var(--warn); }
+  .res span:last-child { font-size: 12px; white-space: nowrap; } .res span:first-child { white-space: nowrap; }
+  .find { margin: 8px 0 0 var(--lab); min-height: 42px; padding: 10px 14px; border-radius: 12px; background: var(--soft); box-shadow: 0 -9px 0 var(--bg), -1px -9px 0 var(--bg); outline: 4px solid var(--bg); }
+  .sheets { margin-left: var(--lab); padding-top: 24px; } .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; } .thumbs button { padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--sunk); aspect-ratio: 3/2; } .thumbs img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; } .thumbs button:hover { border-color: var(--mute); }
+  .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 40px; margin-left: var(--lab); padding-top: 28px; }
+  .score { display: flex; gap: 28px; margin-bottom: 8px; } .score b { font: 700 32px/1.1 var(--round); display: block; } .score span { color: var(--mute); font-size: 13px; }
+  .list li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; } .list li:first-child { border-top: 0; padding-top: 0; } .list em { font-style: normal; color: var(--mute); display: block; }
+  .clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* kirim */
+  .out { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 40px; margin-left: var(--lab); }
+  .out .list a, .out .list li > span { display: flex; justify-content: space-between; gap: 12px; } .out .list small { color: var(--mute); font-size: 13px; white-space: nowrap; }
+
+  dialog { width: min(1500px, 94vw); max-width: none; max-height: 94vh; padding: 0; border: 1px solid var(--line-strong); border-radius: 18px; background: var(--card); color: var(--ink2); } dialog::backdrop { background: rgb(28 26 25 / .45); }
+  dialog div.dh { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--card); border-bottom: 1px solid var(--line); } dialog img { display: block; width: 100%; }
+  #tip { position: fixed; z-index: 30; left: 0; top: 0; max-width: 320px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; box-shadow: 0 6px 20px rgb(28 26 25 / .1); color: var(--ink); font-size: 13px; line-height: 1.4; pointer-events: none; opacity: 0; } #tip.on { opacity: 1; } #tip small { display: block; color: var(--mute); font-size: 12px; }
+
+  /* Proses: cerita pembuatannya, langkah demi langkah */
+  #proses { max-width: 1520px; margin: 0 auto; padding: 0 var(--gap) 40px; } .atas { margin-bottom: 14px; padding: 22px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 48px; align-items: center; padding: 0 0 18px; }
+  .hero .idea { max-width: 64ch; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -.012em; color: var(--ink); text-wrap: pretty; }
+  .hero .was { max-width: 80ch; margin-bottom: 6px; color: var(--mute); font-size: 13px; } .hero .was s { text-decoration-thickness: 1px; }
+  .total { text-align: right; white-space: nowrap; } .total .big { display: block; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -.026em; color: var(--ink); } .total span { color: var(--mute); font-size: 13px; }
+  .ribbon { display: flex; gap: 3px; } .ribbon button { position: relative; flex: 1 1 0; min-width: 3px; padding: 30px 0 0; border: 0; background: none; text-align: left; } .ribbon button::before { content: ""; position: absolute; inset: 0 0 auto; height: 30px; border-radius: 6px; background: linear-gradient(90deg, color-mix(in oklab, var(--k) 78%, #fff), var(--k)); opacity: .38; transition: opacity var(--mid); }
+  .ribbon button:hover::before { opacity: .65; } .ribbon button[aria-current=step]::before { opacity: 1; } .ribbon em { display: block; height: 23px; padding-top: 7px; overflow: hidden; color: var(--mute); font-size: 12px; font-style: normal; line-height: 16px; white-space: nowrap; } .ribbon button[aria-current=step] em { color: var(--ink); font-weight: 600; } .ribbon.many em { display: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 14px 0 0; font-size: 13px; color: var(--mute); } .legend b { font-weight: 600; } .k { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 3px; background: var(--k); }
+  .stage { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .rail { position: sticky; top: calc(var(--top) + 6px); max-height: calc(100vh - var(--top) - 24px); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+  .rail button { display: grid; grid-template-columns: 10px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 6px 10px; border: 0; border-radius: 9px; background: none; color: var(--ink); font-size: 14px; line-height: 20px; text-align: left; } .rail button[aria-current=step] { background: var(--active); font-weight: 600; }
+  .rail .k { margin: 0; } .rail small { display: block; color: var(--mute); font-size: 12px; font-weight: 400; line-height: 16px; } .rail .day { padding: 14px 10px 6px; font-size: 13px; color: var(--mute); } .rail li:first-child .day { padding-top: 6px; } .rail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .panel { min-height: 460px; padding: 24px 26px 28px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+  .ph { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 24px; margin-bottom: 26px; } .ph > div:first-child { flex: 1 1 300px; } .ph h2 { font-size: 24px; line-height: 30px; letter-spacing: -.02em; } .ph h2 .k { width: 13px; height: 13px; border-radius: 4px; margin-right: 11px; }
+  .ph p { margin-top: 2px; color: var(--mute); } .dur { text-align: right; } .dur .big { display: block; font-size: 32px; font-weight: 700; line-height: 1.2; color: var(--ink); letter-spacing: -.015em; } .dur span { font-size: 13px; color: var(--mute); }
+  .ctl { display: flex; gap: 8px; } .ctl [data-go] { width: 34px; padding: 0; color: var(--ink2); }
+  .block + .block { margin-top: 28px; } .block > h3 { margin-bottom: 12px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink); } .block > h3 span { font: 400 13px var(--sans); color: var(--mute); margin-left: 8px; }
+  .people2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; } .rd { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+  .rd h4 { margin: 0; font: 600 15px/1.3 var(--round); color: var(--ink); display: flex; justify-content: space-between; gap: 8px; } .rd h4 span { font: 400 12px var(--sans); color: var(--mute); white-space: nowrap; padding-top: 3px; }
+  .mks { display: flex; gap: 22px; } .mks b { font: 600 28px/1 var(--round); letter-spacing: -.02em; } .mks span { margin-left: 6px; color: var(--mute); font-size: 13px; } .mks .low b { color: var(--bad); } .rd p { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; } .rd .btn { align-self: flex-start; margin-top: auto; }
+  .diff { display: grid; gap: 14px; } .diff li { max-width: 78ch; font-size: 16px; line-height: 1.45; } .diff .w { display: block; font: 600 12px/1.6 var(--round); color: var(--c, var(--mute)); }
+  .old { color: var(--mute); background: linear-gradient(currentColor, currentColor) 0 55% / 100% 1.5px no-repeat; } .new { display: block; color: var(--ink); } .new mark { background: none; color: inherit; font-weight: 700; box-shadow: inset 0 -2px 0 var(--naskah); } .diff .tag { color: var(--mute); font-size: 13px; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 10px; } .shots button { position: relative; aspect-ratio: 9/16; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--sunk); } .shots img { display: block; width: 100%; height: 100%; object-fit: cover; } .shots span { position: absolute; left: 6px; bottom: 4px; font-size: 11px; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; } .shots button:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .runs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; gap: 14px; margin-bottom: 14px; } .runs li { padding: 14px 18px; border-radius: 12px; background: var(--soft); font-size: 13px; line-height: 18px; } .runs li.bad { background: #ffece7; } .runs b { display: block; margin: 2px 0; font-size: 18px; line-height: 24px; letter-spacing: -.012em; } .runs .bad b { color: var(--bad); } .runs .ok b { color: var(--ok); }
+  .fails { display: grid; gap: 0; } .fails li { display: grid; grid-template-columns: 64px 110px minmax(0, 1fr) auto; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; } .fails span { color: var(--mute); } .fails .fx { color: var(--ok); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips .btn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .fact { font-size: 16px; max-width: 70ch; } .fact b { font-family: var(--round); }
+  dialog article { max-width: 78ch; margin: 0 auto; padding: 24px 28px 40px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; } dialog.text { width: min(860px, 94vw); }
+  @media (max-width: 1080px) { .stage { grid-template-columns: 232px minmax(0, 1fr); } .rail button { grid-template-columns: 17px minmax(0, 1fr) auto; } .rail .t { display: none; } .panel { padding: 22px; } .hero { grid-template-columns: minmax(0, 1fr); } .total { text-align: left; } }
+  @media (max-width: 860px) { #ep { display: block; } }
+  @media (max-width: 760px) { .runs { grid-auto-flow: row; } .stage { grid-template-columns: minmax(0, 1fr); } .rail { position: static; top: auto; max-height: 220px; } .fails li { grid-template-columns: 56px minmax(0, 1fr); } .dur { text-align: left; } }
+  @media (max-width: 1080px) { :root { --lab: 92px; --gap: 16px; } #isi { grid-template-columns: 208px minmax(0, 1fr); gap: 14px; } }
+  @media (max-width: 760px) {
+    :root { --lab: 0px; } header { flex-wrap: wrap; position: static; } #isi { grid-template-columns: minmax(0, 1fr); } #ruler { top: 0; } section { scroll-margin-top: 40px; }
+    aside { position: static; } .screen { max-height: 60vh; } .live { margin-left: 0; } .row { grid-template-columns: minmax(0, 1fr); } .row > .l { padding: 6px 0 2px; } .vl { display: none; } .pick, .loupe ol { grid-template-columns: 1fr; } .loupe ol { display: none; } #cv { height: 220px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } .spin, .st.run { animation-duration: 3s; } }
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="side" role="navigation" aria-label="Menu"></div>
+<div class="sheet">
+<header>
+  <div class="ttl"><h1 id="ttl">Alur</h1><p id="sub"></p></div>
+  <div class="live" id="live" aria-live="polite"></div>
+  <select class="btn" id="ep" aria-label="Pilih episode"></select>
+  <div class="seg" id="vw" role="group" aria-label="Tampilan"><button data-view="proses">Proses</button><button data-view="isi">Isi video</button></div>
+</header>
+<main id="proses"><div class="box atas cahaya"><div class="hero"></div><div class="ribbon" role="group" aria-label="Semua langkah, lebarnya sesuai lamanya"></div><div class="legend num"></div></div><div class="stage"><ol class="rail num"></ol><section class="panel" aria-live="polite"></section></div></main>
+<main id="isi" hidden>
+  <aside aria-label="Monitor">
+    <div class="screen"><video id="vid" playsinline preload="auto"></video><p id="novid" hidden>Belum ada video. Frame pertama muncul setelah draf dibuat.</p></div>
+    <div class="transport"><button class="play" id="play" aria-label="Putar"></button><div class="clock num"><span id="clk">0,0</span><small id="clk2"></small></div></div>
+    <p class="now" id="now"></p>
+    <nav id="nav" aria-label="Tahap"></nav>
+  </aside>
+  <div id="flow">
+    <div id="head"><i></i></div>
+    <div id="ruler" class="row"><div class="l">Detik cerita</div><div class="axis" id="scrub" role="slider" tabindex="0" aria-label="Posisi putar" aria-valuemin="0"></div></div>
+    <section id="s-naskah"></section><section id="s-suara"></section><section id="s-frame"></section><section id="s-gabung"></section><section id="s-review"></section><section id="s-kirim"></section>
+  </div>
+</main>
+</div>
+</div>
+<dialog id="dlg" aria-label="Lembar cek"><div class="dh"><span id="dlgn"></span><button class="btn" id="dlgx">Tutup</button></div><img alt=""><article hidden></article></dialog>
+<div id="tip" role="tooltip"></div>
+<script src="/gaya.js"></script>
+<script src="/ulang.js"></script>
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const nf = (x, d = 0) => (x ?? 0).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d }), sec = (t, d = 1) => nf(t, d) + " s";
+const mb = (b) => (b > 1e8 ? nf(b / 1e6) : nf(b / 1e6, 1)) + " MB", signed = (x) => String(x < 0 ? "−" + nf(-x, 1) : nf(x, 1));
+const furl = (p) => { const [a, q] = p.split("?"); return "/files/" + a.split("/").map(encodeURIComponent).join("/") + (q ? "?" + q : ""); };
+const when = (t) => new Date(t).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const clean = (t) => t.replace(/\s*\|\s*/g, " "), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
+const RM = matchMedia("(prefers-reduced-motion: reduce)"), EASE = "cubic-bezier(.2,0,0,1)";
+const ease = (x) => 1 - (1 - clamp(x, 0, 1)) ** 3;
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const ICO = { play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M6 5h4.5v14H6zM13.5 5H18v14h-4.5z"/></svg>', on: '<svg class="i" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9a4.5 4.5 0 010 6M18.7 6.5a8 8 0 010 11"/></svg>' };
+// Warna caption dibuat untuk di atas video; di atas putih digelapkan, ronanya tetap
+const dark = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; if (d < 0.12) return "#55504c"; const u = ((hi === r ? (g - b) / d + 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60) % 360, l = (hi + lo) / 2, s = Math.min(0.82, d / (1 - Math.abs(2 * l - 1))); return `hsl(${u.toFixed(0)} ${(s * 100).toFixed(0)}% ${(Math.min(l, u > 40 && u < 190 ? 0.3 : 0.42) * 100).toFixed(0)}%)`; };
+const RAW = { MANDOR: "#ffffff", JONO: "#ffd84a", RINI: "#7ff0dc", KARYO: "#bfe48a", NISA: "#ffa3bd", BOS: "#ff9d45", MITCH: "#ff9a86" }, COLS = Object.fromEntries(Object.entries(RAW).map(([k, v]) => [k, dark(v)]));
+const NAMES = { MANDOR: "Kamu", BOS: "Bos Willem", JONO: "Jono", RINI: "Rini", KARYO: "Karyo", NISA: "Nisa", MITCH: "Mitch" };
+const name = (w) => NAMES[w] || w[0] + w.slice(1).toLowerCase(), hue = {}, col = (w) => { const c = D?.colors?.[w]; return c && /^#[0-9a-f]{6}$/i.test(c) ? (hue[c] ||= dark(c)) : COLS[w] || "#7a746f"; };
+const TRACK = { vo: ["Dialog", 1], bgm: ["Musik", 0.5], sfx: ["Efek", 0.8] };      // kerasnya sama dengan render.py
+const ST = [["naskah", "Naskah"], ["suara", "Suara"], ["frame", "Frame"], ["gabung", "Gabung"], ["review", "Review"], ["kirim", "Kirim"]];
+
+let D = null, EP = "", t = 0, cur = null, solo = null, hot = null, L = { jobs: [], renders: [] }, sheetTab = "semua", mark = null;
+const mute = { vo: false, bgm: false, sfx: false }, seen = new Set();
+const vid = $("#vid"), sound = Object.fromEntries(Object.keys(TRACK).map((k) => [k, Object.assign(new Audio(), { preload: "auto" })])), one = new Audio();
+const axisW = () => $("#scrub").clientWidth, pc = (x) => (x / D.total) * 100 + "%";
+
+// ---------- satu jam ----------
+const speed = () => D?.source?.speed || 1, ownMix = () => Boolean(D?.source && !D.source.stale && Object.keys(D.tracks || {}).length === 3);
+function syncSound(force) {
+  if (!ownMix()) return;
+  for (const [k, a] of Object.entries(sound)) {
+    a.playbackRate = speed(); a.volume = mute[k] ? 0 : TRACK[k][1];
+    if (force || Math.abs(a.currentTime - t) > 0.12) a.currentTime = Math.min(t, (a.duration || 1e9) - 0.01);
+  }
+}
+async function play() {
+  if (!D?.source) return; one.pause(); syncSound(true);
+  try { await vid.play(); if (ownMix()) await Promise.all(Object.values(sound).map((a) => a.play())); } catch { pause(); }
+}
+function pause() { vid.pause(); for (const a of Object.values(sound)) a.pause(); }
+function seek(x) {
+  if (!D?.total) return; t = clamp(x, 0, D.total - 0.05); if (D.source) vid.currentTime = Math.min(t / speed(), D.source.dur - 0.02);
+  syncSound(true); paint(); loupe();
+}
+let checked = 0;
+function tick(now) {
+  if (vid.paused) return; t = Math.min(vid.currentTime * speed(), D.total); if (now - checked > 700) { checked = now; syncSound(); } paint(); requestAnimationFrame(tick);
+}
+vid.onplay = () => { $("#play").innerHTML = ICO.pause; $("#play").ariaLabel = "Jeda"; requestAnimationFrame(tick); };
+vid.onpause = () => { $("#play").innerHTML = ICO.play; $("#play").ariaLabel = "Putar"; for (const a of Object.values(sound)) a.pause(); loupe(); };
+$("#play").innerHTML = ICO.play; $("#play").onclick = () => (vid.paused ? play() : pause());
+function clip(url, a = 0, b = null) { pause(); one.pause(); one.src = furl(url); one.onloadedmetadata = () => { one.currentTime = a; one.play().catch(() => {}); }; one.ontimeupdate = () => { if (b != null && one.currentTime >= b) one.pause(); }; }
+
+function paint() {
+  if (!D?.total) return;
+  $("#head i").style.transform = `translateX(${(t / D.total) * axisW()}px)`; const k = $("#ruler .knob"); if (k) k.style.transform = `translateX(${(t / D.total) * axisW()}px)`;
+  $("#clk").textContent = `${nf(t, 1)} / ${sec(D.total)}`; $("#scrub").ariaValueNow = t.toFixed(1); $("#scrub").ariaValueText = `${nf(t, 1)} detik`;
+  const l = D.lines.find((x) => t >= x.t0 - 0.02 && t < x.t1 + 0.12) || null;
+  if (l !== cur || paint.force) {
+    paint.force = false; cur = l; $$(".blk").forEach((b) => b.classList.toggle("on", b.dataset.id === l?.id));
+    $("#now").innerHTML = l ? `<b style="--c:${col(l.who)}">${esc(name(l.who))}</b> ${esc(clean(l.text))}` : `<span style="color:var(--mute)">Tanpa dialog</span>`;
+    drawVoice(); if (l) pick(l);
+  }
+}
+// Klik atau geser di garis waktu mana pun = pindah ke detik itu
+$("#flow").addEventListener("pointerdown", (e) => {
+  const ax = e.target.closest(".axis"); if (!ax || e.button || e.target.closest("button,canvas#cv") || !D?.total) return;
+  const go = (ev) => { const r = ax.getBoundingClientRect(); seek(((ev.clientX - r.left) / r.width) * D.total); }; go(e); const was = !vid.paused; pause();
+  const up = () => { removeEventListener("pointermove", go); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); if (was) play(); };
+  addEventListener("pointermove", go); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+});
+$("#scrub").onkeydown = (e) => { const s = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key]; if (e.key === "Home") seek(0); else if (e.key === "End") seek(D.total); else if (s) seek(t + s * (e.shiftKey ? 0.1 : 1)); else return; e.preventDefault(); e.stopPropagation(); };
+addEventListener("keydown", (e) => { if (e.key === " " && VIEW === "isi" && !e.target.closest("button,select,a,summary,dialog")) { e.preventDefault(); vid.paused ? play() : pause(); } });
+
+// ---------- kerangka ----------
+// Judul bagian cukup kalimat pertama; lengkapnya muncul kalau kursor di atasnya
+const head = (id, title, text, again) => `<div class="sh"><h2>${title}</h2><p title="${text.replace(/<[^>]*>/g, "")}">${text.match(/^.*?[.!](?=\s|$)/)?.[0] || text}</p>${again ? `<button class="btn" data-again="${id}">Lihat prosesnya</button>` : ""}</div>`;
+const row = (label, axis, cls = "") => `<div class="row ${cls}"><div class="l">${label}</div>${axis}</div>`;
+const note = (s) => (s ? `<p class="note off">${s}</p>` : "");
+
+function ruler() {
+  const step = D.total > 60 && axisW() < 620 ? 20 : 10, n = Math.floor((D.total - step * 0.35) / step);
+  $("#scrub").innerHTML = Array.from({ length: n + 1 }, (_, i) => `<div class="tick num" style="left:${pc(i * step)}"><span>${i * step}</span></div>`).join("") + '<div class="knob"></div>';
+  $("#scrub").ariaValueMax = D.total.toFixed(1);
+}
+
+function consent(s) {
+  if (!s || !/^ya\b/i.test(s)) return s ? `Persetujuan kamu: ${esc(s)}.` : "Persetujuan kamu belum tercatat di PLAN.md.";
+  const d = s.match(/\d{4}-\d\d-\d\d/)?.[0]; return `Kamu setujui${d ? " " + new Date(d + "T12:00").toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : ""}${/belum membaca/i.test(s) ? ", tanpa membaca naskahnya dulu" : ""}.`;
+}
+function naskah() {
+  const who = [...new Set(D.lines.map((l) => l.who))], ap = D.approved, w = axisW(); let end = -99;
+  const beats = Object.entries(D.beats).filter(([k]) => k !== "end").sort((a, b) => a[1] - b[1]).map(([k, x]) => { const px = (x / D.total) * w, show = px > end && px + k.length * 6.6 + 8 < w; if (show) end = px + k.length * 6.6 + 14; return `<span class="${show ? "" : "s"}" style="left:${pc(x)}" title="${esc(k)} · ${sec(x)}">${esc(k)}</span>`; }).join("");
+  $("#s-naskah").innerHTML = head("naskah", "Naskah", `${D.lines.length} baris untuk ${who.length} tokoh. ${consent(ap)}`) +
+    who.map((x) => row(`<span class="who" style="--c:${col(x)}">${esc(name(x))}</span>`, `<div class="axis lane">${D.lines.filter((l) => l.who === x).map((l) => `<button class="blk" data-id="${l.id}" style="--c:${col(x)};left:${pc(l.t0)};width:${pc(l.t1 - l.t0)}" aria-label="${esc(`${l.id}, ${name(x)}, detik ${nf(l.t0, 1)}: ${clean(l.text)}`)}">${l.cut.map((c) => `<i style="left:${(c / (l.t1 - l.t0)) * 100}%"></i>`).join("")}</button>`).join("")}</div>`)).join("") +
+    row("Momen", `<div class="axis beats">${beats}</div>`);
+  $$("#s-naskah .blk").forEach((b) => { const l = D.lines.find((x) => x.id === b.dataset.id); b.onclick = () => { seek(l.t0); play(); }; tipOn(b, () => `${esc(clean(l.text))}<small>${l.id} · ${sec(l.t0)} sampai ${sec(l.t1)}</small>`); });
+}
+
+// ---------- suara: rekaman mentah -> potongan -> tempatnya di video ----------
+const Y = { top: 24, take: 60, lane: 186, h: 60 }, SCALE = 3.2;   // SCALE sama di atas dan bawah: kelihatan bedanya sebelum dan sesudah volume disamakan
+const layout = () => { const raw = D.takes.length > 0; Y.lane = raw ? 186 : 0; $("#cv").style.height = raw ? "" : "72px"; };   // tanpa rekaman mentah cukup satu baris
+let geo = null, assembling = null;
+function voiceGeo() {
+  const W = axisW(), order = [...new Set(D.lines.map((l) => l.who))], T = [...D.takes].sort((a, b) => order.indexOf(a.who) - order.indexOf(b.who) || a.at - b.at), sum = T.reduce((s, x) => s + x.dur, 0);
+  let gaps = 0; T.forEach((x, i) => { if (i) gaps += T[i - 1].who === x.who ? 3 : 14; });
+  const k = (W - gaps) / (sum || 1); let x = 0; const at = {};
+  T.forEach((q, i) => { if (i) x += T[i - 1].who === q.who ? 3 : 14; at[q.f] = { ...q, x, w: q.dur * k }; x += q.dur * k; });
+  return { W, k, at, T, slices: D.lines.map((l) => { const a = l.from && at[l.from.f]; return { l, x0: (l.t0 / D.total) * W, x1: (l.t1 / D.total) * W, a0: a ? a.x + l.from.a * k : null, a1: a ? a.x + Math.min(l.from.b, a.dur) * k : null }; }) };
+}
+function shape(g, wave, i0, i1, x0, x1, mid, h) {      // gelombang simetris sebagai satu bidang
+  const n = Math.max(2, Math.ceil(i1 - i0)), v = (q) => Math.max(0.6, (Math.min(1, (wave[clamp(Math.round(i0 + ((i1 - i0) * q) / (n - 1)), 0, wave.length - 1)] || 0) * SCALE) * h) / 2);
+  g.beginPath(); for (let q = 0; q < n; q++) g.lineTo(lerp(x0, x1, q / (n - 1)), mid - v(q)); for (let q = n - 1; q >= 0; q--) g.lineTo(lerp(x0, x1, q / (n - 1)), mid + v(q)); g.closePath(); g.fill();
+}
+function canvas(c, h) { const r = Math.min(2, devicePixelRatio || 1), w = c.clientWidth; if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); } const g = c.getContext("2d"); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); return g; }
+function ribbon(s, k = 1) { const y0 = Y.take + Y.h / 2, y1 = Y.lane + 4, m = (y0 + y1) / 2, p = new Path2D(); p.moveTo(s.a0, y0); p.bezierCurveTo(s.a0, m, s.x0, m, s.x0, y1); p.lineTo(s.x1, y1); p.bezierCurveTo(s.x1, m, s.a1, m, s.a1, y0); p.closePath(); return p; }
+function drawVoice(p = null) {
+  const c = $("#cv"); if (!c || !D?.tracks?.vo) return; if (assembling && p == null) return;
+  geo ||= voiceGeo(); const h = c.clientHeight, g = canvas(c, h), vo = D.tracks.vo.wave, mid1 = Y.lane + Y.h / 2 + 4, n = geo.slices.length, lit = hot || cur?.id; let last = null, lx = -99;
+  const alpha = (l, on, base) => (lit === l.id ? on : solo && solo !== l.who ? 0.1 : base);
+  g.font = "600 12px " + getComputedStyle(document.body).fontFamily; g.textBaseline = "alphabetic";
+  for (const q of geo.T) {
+    const a = geo.at[q.f], dim = solo && solo !== q.who; g.globalAlpha = dim ? 0.25 : 1; g.fillStyle = "#dcd9d6"; shape(g, q.wave, 0, q.wave.length - 1, a.x, a.x + a.w, Y.take, Y.h);
+    if (q.who !== last) { const s = name(q.who), w = g.measureText(s).width; if (a.x > lx) { g.fillStyle = col(q.who); g.fillText(s, Math.min(a.x, geo.W - w), 14); lx = Math.min(a.x, geo.W - w) + w + 8; } last = q.who; }
+  }
+  g.globalAlpha = 1; g.fillStyle = "#e9e7e5"; g.fillRect(0, mid1 - 0.5, geo.W, 1);
+  geo.slices.forEach((s, i) => {
+    const e = p == null ? 1 : ease((p - (i / n) * 0.62) / 0.38), l = s.l, i0 = (l.t0 / D.total) * vo.length, i1 = (l.t1 / D.total) * vo.length; g.fillStyle = col(l.who);
+    if (s.a0 != null) {
+      const q = geo.at[l.from.f], m = q.wave.length / q.dur;
+      if (e > 0) { g.save(); if (e < 1) { g.beginPath(); g.rect(0, 0, geo.W, lerp(Y.take, mid1, e)); g.clip(); } g.globalAlpha = alpha(l, 0.5, 0.15); g.fill(ribbon(s)); g.restore(); }
+      g.fillStyle = col(l.who); g.globalAlpha = alpha(l, 1, 0.8); shape(g, q.wave, l.from.a * m, l.from.b * m, s.a0, s.a1, Y.take, Y.h);
+      if (e > 0) { g.globalAlpha = alpha(l, 1, 0.85); shape(g, vo, i0, i1, lerp(s.a0, s.x0, e), lerp(s.a1, s.x1, e), lerp(Y.take, mid1, e), Y.h); }
+    } else if (l.audio) { g.globalAlpha = alpha(l, 1, 0.85); shape(g, vo, i0, i1, s.x0, s.x1, mid1, Y.h); }
+    else { g.globalAlpha = 0.5; g.strokeStyle = col(l.who); g.setLineDash([3, 3]); g.strokeRect(s.x0 + 0.5, mid1 - 12, Math.max(2, s.x1 - s.x0 - 1), 24); g.setLineDash([]); }
+  });
+  g.globalAlpha = 1;
+}
+function pick(l) {
+  const b = $("#pick"); if (!b) return; const f = l.from;
+  b.innerHTML = `<div><b style="color:${col(l.who)}">${esc(name(l.who))}</b> ${esc(clean(l.text))}<small class="num">${l.id} · ${f ? `diambil dari detik ${nf(f.a, 1)} sampai ${nf(f.b, 1)} di ${esc(f.f)}, dipasang di detik ${nf(l.t0, 1)}` : l.audio ? `dipasang di detik ${nf(l.t0, 1)}. ${D.takes.length ? "Asalnya tidak terlacak ke rekaman mentah." : "Rekaman mentahnya tidak disimpan."}` : "belum ada suaranya, panjangnya masih perkiraan"}</small></div>
+    <div class="btns">${f ? '<button class="btn" data-raw>Rekaman mentah</button>' : ""}${l.audio ? '<button class="btn" data-fin>Suara jadi</button>' : ""}</div>`;
+  const r = $("[data-raw]", b), q = $("[data-fin]", b); if (r) r.onclick = () => clip(D.takes.find((x) => x.f === f.f).path, f.a, f.b); if (q) q.onclick = () => clip(l.audio);
+}
+function suara() {
+  const have = D.lines.filter((l) => l.audio).length, from = D.lines.filter((l) => l.from).length, who = [...new Set(D.lines.map((l) => l.who))];
+  geo = null; if (solo && !who.includes(solo)) solo = null;
+  $("#s-suara").innerHTML = head("suara", "Suara", !have ? "Belum ada suara. Panjang tiap baris masih perkiraan dari jumlah huruf." : D.takes.length ? `${D.takes.length} rekaman dipotong jadi ${from} baris, disamakan kerasnya, lalu dipasang di detiknya masing-masing.${have > from ? ` ${have - from} baris lain sudah diolah lagi, jadi asalnya tidak terlacak.` : ""}${D.spare ? ` ${D.spare} rekaman lain tidak dipakai.` : ""}` : `${have} baris suara dipasang di detiknya. Rekaman mentahnya tidak disimpan di vo/takes.`, D.takes.length > 0) +
+    (D.takes.length ? `<div class="roles off" role="group" aria-label="Sorot satu tokoh"><button class="btn" data-solo="">Semua</button>${who.map((w) => `<button class="btn" data-solo="${w}" style="--c:${col(w)}">${esc(name(w))}</button>`).join("")}</div>` : "") +
+    `<div class="row"><div class="l vl">${D.takes.length ? `<span style="top:${Y.take - 18}px"><b>Rekaman</b><br>dari ElevenLabs</span>` : ""}<span style="top:${D.takes.length ? 202 : 16}px"><b>Di video</b><br>sesudah dipotong</span></div><div class="axis"><canvas id="cv" role="img" aria-label="Dari rekaman mentah ke tempatnya di video"></canvas></div></div><div class="pick off" id="pick"></div>`;
+  $$("[data-solo]").forEach((b) => { b.ariaPressed = String((solo || "") === b.dataset.solo); b.onclick = () => { solo = b.dataset.solo || null; $$("[data-solo]").forEach((q) => (q.ariaPressed = String(q === b))); drawVoice(); }; });
+  const c = $("#cv"), g = c.getContext("2d");
+  const hit = (e) => { const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (!geo) return null; const top = y < Y.take + Y.h / 2, low = y > Y.lane; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const s = geo.slices.filter((s) => !solo || s.l.who === solo).reverse().find((s) => (top ? s.a0 != null && x >= s.a0 && x <= s.a1 : low ? x >= s.x0 && x <= s.x1 : s.a0 != null && g.isPointInPath(ribbon(s), x, y))); g.restore(); return s && { l: s.l, top }; };
+  c.onpointermove = (e) => { const h = hit(e), id = h?.l.id || null; if (id !== hot) { hot = id; drawVoice(); if (h) pick(h.l); } h ? tip(e, `${esc(clean(h.l.text))}<small>${h.top ? "Klik: dengar rekaman mentah" : "Klik: putar di video"}</small>`) : tip(); };
+  c.onpointerleave = () => { hot = null; tip(); drawVoice(); };
+  c.onclick = (e) => { const h = hit(e); if (!h) { const r = c.getBoundingClientRect(); if (e.clientY - r.top > Y.lane) seek(((e.clientX - r.left) / r.width) * D.total); return; } if (h.top && h.l.from) clip(D.takes.find((x) => x.f === h.l.from.f).path, h.l.from.a, h.l.from.b); else { seek(h.l.t0); play(); } };
+  layout(); pick(cur || D.lines[0]); drawVoice();
+}
+function playSuara() {
+  if (RM.matches || !D.takes.length) return; cancelAnimationFrame(assembling); const t0 = performance.now(), T = 2200;
+  const f = (n) => { const p = (n - t0) / T; if (p >= 1 || !$("#cv")) { assembling = null; return drawVoice(); } drawVoice(p); assembling = requestAnimationFrame(f); }; assembling = requestAnimationFrame(f);
+}
+
+// ---------- frame ----------
+const sprite = (i, w) => { const s = D.strip, k = w / s.w, n = clamp(i, 0, s.n - 1), rows = Math.ceil(s.n / s.cols); return `background-image:url(${s.url});background-size:${s.cols * w}px ${rows * s.h * k}px;background-position:${-(n % s.cols) * w}px ${-Math.floor(n / s.cols) * s.h * k}px`; };
+const film = () => (D.master && !(D.draf && D.draf.at > D.master.at) ? D.master : D.draf || D.master);
+const segments = (f) => Array.from({ length: f.jobs }, (_, j) => [Math.floor((f.frames * j) / f.jobs), Math.floor((f.frames * (j + 1)) / f.jobs)]);
+function frame() {
+  const f = film(), s = $("#s-frame");
+  if (!f || !D.strip) { s.innerHTML = head("frame", "Frame", "Belum ada frame. Adegan 3D digambar satu per satu begitu draf atau render dijalankan.") + '<div id="work"></div><div class="none off" style="margin-left:var(--lab)">Jalankan <b>periksa.py</b> untuk membuat draf 10 gambar per detik.</div>'; return work(); }
+  const n = Math.max(6, Math.floor(axisW() / 58)), cw = axisW() / n;
+  s.innerHTML = head("frame", "Frame", `${nf(f.frames)} gambar ${f.w}×${f.h}, ${f.fps} per detik, digambar satu per satu dari adegan 3D oleh ${f.jobs} Chrome sekaligus. ${f === D.master ? "Ini render akhir." : "Ini draf untuk dicek, belum render akhir."}`, true) +
+    note(f.stale && "Naskah atau suara berubah setelah gambar ini dibuat. Yang kamu lihat versi lama.") + '<div id="work" class="off"></div>' +
+    row("Dikerjakan", `<div class="axis segs num">${segments(f).map(([a, b], j) => `<div class="pot" style="left:${(a / f.frames) * 100}%;width:calc(${((b - a) / f.frames) * 100}% - 2px)" title="Chrome ${j + 1}, frame ${nf(a)} sampai ${nf(b - 1)}">Chrome ${j + 1} · ${nf(a)}–${nf(b - 1)}</div>`).join("")}</div>`) +
+    row("Hasil gambar", `<div class="axis film">${Array.from({ length: n }, (_, i) => { const x = ((i + 0.5) / n) * D.total; return `<div class="cell" data-x="${x}" style="${sprite(Math.round(x * D.strip.perSec), Math.max(cw, 104 * 9 / 16))}"></div>`; }).join("")}</div>`) +
+    `<div class="loupe off" id="loupe"><h3>8 frame berurutan <span></span></h3><div class="pic"><img alt="Delapan frame berurutan di posisi putar"></div><ol class="num"></ol></div>
+     <details class="off" id="all"><summary>Lihat ${D.strip.n} gambar, dua per detik</summary><div class="grid num"></div></details>`;
+  $("#all").ontoggle = (e) => { const g = $(".grid", e.target); if (!e.target.open || g.children.length) return; const w = 58; g.innerHTML = Array.from({ length: D.strip.n }, (_, i) => `<button data-x="${i / D.strip.perSec}" aria-label="Detik ${nf(i / D.strip.perSec, 1)}"><span>${nf(i / D.strip.perSec, 1)}</span></button>`).join(""); const fit = () => $$("button", g).forEach((b, i) => (b.style.cssText = sprite(i, b.clientWidth || w))); fit(); $("#all").fit = fit; g.onclick = (ev) => { const b = ev.target.closest("button"); if (b) seek(+b.dataset.x); }; };
+  loupe(0); work();
+}
+let lt = 0, lreq = 0;
+function loupe(wait = 220) {
+  clearTimeout(lt); const box = $("#loupe"); if (!box || !vid.paused) return;
+  lt = setTimeout(async () => {
+    const id = ++lreq; box.classList.add("busy");
+    try {
+      const r = await fetch(`/api/alur/${EP}/frames.jpg?t=${t.toFixed(3)}&n=8`); if (!r.ok || id !== lreq || !box.isConnected) return; const first = +r.headers.get("X-First"), fps = +r.headers.get("X-Fps"), im = $("img", box), old = im.src; im.src = URL.createObjectURL(await r.blob()); if (old) URL.revokeObjectURL(old);
+      $("h3 span", box).textContent = `di detik ${nf(t, 1)}, jarak antar gambar 1/${fps} detik`; $("ol", box).innerHTML = Array.from({ length: 8 }, (_, i) => `<li>${nf(first + i)}</li>`).join("");
+    } finally { if (id === lreq) box.classList.remove("busy"); }
+  }, wait);
+}
+function playFrame() {       // tiap Chrome mengisi bagiannya sendiri, bersamaan
+  const f = film(); if (RM.matches || !f) return; const seg = segments(f);
+  $$("#s-frame .pot").forEach((el) => el.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 1500, easing: "linear" }));
+  $$("#s-frame .cell").forEach((c) => { const q = (c.dataset.x / D.total) * f.frames, j = seg.find(([a, b]) => q >= a && q < b) || seg.at(-1); c.animate([{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "none" }], { duration: 240, delay: ((q - j[0]) / (j[1] - j[0])) * 1300, easing: EASE, fill: "backwards" }); });
+}
+function work() {            // gambar terbaru dari render yang sedang jalan
+  const box = $("#work"); if (!box) return; const r = L.renders.find((x) => x.ep === EP), live = r && r.parts.length;
+  if (!live) { box.className = "off"; box.innerHTML = r ? note(`${esc(r.name)} sedang dirender, ${r.segments} bagian sekaligus.`) : ""; return; }
+  const done = r.parts.reduce((s, x) => s + x.done, 0), all = r.parts.reduce((s, x) => s + x.b - x.a, 0), h = `Sedang menggambar ${r.name}: ${nf(done)} dari ${nf(all)} frame`;
+  if (box.childElementCount !== r.parts.length + 1 || !box.classList.contains("work")) { box.className = "work off num"; box.innerHTML = "<h3></h3>" + r.parts.map((p) => `<div><div class="pic"><img alt="Frame terbaru dari Chrome ${p.n + 1}"></div><div class="bar"><i></i></div><small></small></div>`).join(""); }
+  $("h3", box).textContent = h;
+  r.parts.forEach((p, i) => { const el = box.children[i + 1], im = $("img", el), next = `${furl(p.jpg)}?v=${p.done}`; if (im.dataset.v !== next) { im.dataset.v = next; const q = new Image(); q.onload = () => { if (im.dataset.v === next) im.src = next; }; q.src = next; } $("i", el).style.transform = `scaleX(${p.done / (p.b - p.a)})`; $("small", el).textContent = `Chrome ${p.n + 1}, frame ${nf(p.a + p.done)}`; });
+}
+
+// ---------- gabung ----------
+const TC = { bgm: "#7d93b0", sfx: "#a8967a" };
+function gabung() {
+  const m = D.master, u = D.upload, s = $("#s-gabung"), mix = ownMix(), f = film();
+  if (!D.tracks.vo || !D.tracks.bgm || !D.tracks.sfx) { s.innerHTML = head("gabung", "Gabung", "Belum bisa digabung: butuh dialog, musik dan efek sekaligus.") + `<div class="none off" style="margin-left:var(--lab)">Yang sudah ada: ${Object.keys(D.tracks).map((k) => TRACK[k][0].toLowerCase()).join(", ") || "belum ada satu pun"}.</div>`; return; }
+  s.innerHTML = head("gabung", "Gabung", `Potongan video disambung, tiga jalur suara dicampur di bawahnya${m ? `, lalu jadi ${esc(m.path.split("/").pop())}.` : ". File akhirnya belum dibuat; di bawah ini hasil di draf."} Klik nama jalur untuk mematikan suaranya.`, true) +
+    note(!mix && D.source && "Suara di folder lebih baru dari video ini, jadi yang diputar suara lama di dalam videonya. Jalurnya belum bisa dimatikan satu per satu.") + note(m?.stale && "Naskah atau suara berubah setelah video akhir ini dirender.") +
+    (f ? row("Video", `<div class="axis segs">${segments(f).map(([a, b], j) => `<div class="pot" style="left:${(a / f.frames) * 100}%;width:${((b - a) / f.frames) * 100}%;${j ? "border-top-left-radius:0;border-bottom-left-radius:0;border-left-style:dashed;" : ""}${j < f.jobs - 1 ? "border-top-right-radius:0;border-bottom-right-radius:0;border-right:0" : ""}">Potongan ${j + 1}</div>`).join("")}</div>`) : "") +
+    Object.entries(TRACK).map(([k, [n, v]]) => row(`<button class="tog" data-t="${k}" aria-pressed="${!mute[k]}" ${mix ? "" : "disabled"}>${ICO.on}<span>${n} <small>×${nf(v, v === 1 ? 0 : 1)}</small></span></button>`, `<div class="axis trk ${mute[k] ? "mute" : ""}" data-k="${k}"><canvas></canvas></div>`)).join("") +
+    (D.mix ? row(`<b>${D.source.kind === "jadi" ? "Video jadi" : "Video draf"}</b>`, `<div class="axis"><canvas></canvas></div>`, "mix") : "") +
+    `<ol class="steps off">${[[`${f?.jobs || 3} potongan`, "disambung tanpa dikompres ulang"], ["3 jalur suara", "dicampur, puncaknya dibatasi"], m && m.speed !== 1 && [`${nf(m.speed, 1)}× lebih cepat`, `${sec(D.total)} jadi ${sec(m.dur)}`], m && [`${m.fps} fps`, `${nf(m.frames)} frame, ${mb(m.size)}`], u?.lufs != null && [`${signed(u.lufs)} LUFS`, `target −14, puncak ${signed(u.tp)} dBTP`]].filter(Boolean).map(([a, b]) => `<li class="num"><b>${a}</b><span>${b}</span></li>`).join("")}</ol>`;
+  $$(".tog", s).forEach((b) => (b.onclick = () => { const k = b.dataset.t; mute[k] = !mute[k]; b.ariaPressed = String(!mute[k]); $(`[data-k=${k}]`, s).classList.toggle("mute", mute[k]); syncSound(); }));
+  drawMix();
+}
+function drawMix() {
+  $$(".trk").forEach((x) => { const k = x.dataset.k, c = $("canvas", x), g = canvas(c, 44), w = D.tracks[k].wave.map((v) => v * TRACK[k][1]), W = c.clientWidth; if (k !== "vo") { g.fillStyle = TC[k]; return shape(g, w, 0, w.length - 1, 0, W, 22, 40); } for (const l of D.lines) { g.fillStyle = col(l.who); shape(g, w, (l.t0 / D.total) * w.length, (l.t1 / D.total) * w.length, (l.t0 / D.total) * W, (l.t1 / D.total) * W, 22, 40); } });
+  const c = $(".mix canvas"); if (c) { const g = canvas(c, 58); g.fillStyle = "#1c1a19"; shape(g, D.mix, 0, D.mix.length - 1, 0, c.clientWidth, 29, 54); }
+}
+function playGabung() {      // potongan merapat, lalu tiga jalur turun jadi satu
+  if (RM.matches) return; const S = $("#s-gabung"), box = $(".mix .axis", S), seg = $$(".pot", S), mid = (seg.length - 1) / 2;
+  seg.forEach((el, i) => el.animate([{ transform: `translateX(${(i - mid) * 18}px)` }, { transform: "none" }], { duration: 420, easing: EASE })); if (!box) return;
+  const y = box.getBoundingClientRect().top + 7;
+  $$(".trk", S).forEach((x) => { const c = $("canvas", x), q = document.createElement("canvas"); q.width = c.width; q.height = c.height; q.getContext("2d").drawImage(c, 0, 0); q.className = "ghost"; q.style.height = "44px"; x.append(q); q.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${y - x.getBoundingClientRect().top}px)`, opacity: 0.5 }], { duration: 620, delay: 340, easing: "cubic-bezier(.4,0,.2,1)", fill: "both" }).finished.then(() => q.remove(), () => q.remove()); });
+  $("canvas", box).animate([{ opacity: 0, transform: "scaleY(.3)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: 860, easing: EASE, fill: "backwards" });
+}
+
+// ---------- review ----------
+function review() {
+  const R = D.review, s = $("#s-review"), all = R.groups.flatMap((g) => g.items.map((x) => ({ ...x, g }))), bad = R.groups.filter((g) => !g.ok).length, look = all.filter((x) => !x.bad).length;
+  const v = R.viewer, tabs = Object.entries({ semua: "Seluruh layar", kilas: "Muka, 10 per detik", tangan: "Tangan", sentuhan: "Sentuhan" }).filter(([k]) => R.sheets[k].length); if (!tabs.some(([k]) => k === sheetTab)) sheetTab = tabs[0]?.[0];
+  s.innerHTML = head("review", "Review", R.groups.length ? `${R.groups.length} cek mesin berjalan bersamaan${R.total ? ` selama ${nf(R.total)} detik` : ""}, terakhir ${when(R.at)}. ${bad ? `${bad} cek gagal${all.some((x) => x.bad) ? ` di ${all.filter((x) => x.bad).length} momen` : ""}` : "Tidak ada yang gagal"}${look ? `, ${look} momen perlu dilihat mata` : ""}.` : "Laporan periksa.py belum ada untuk episode ini.") +
+    note(R.stale && "Adegan atau suara berubah setelah cek ini. Tandanya bisa bergeser atau sudah dibetulkan.") +
+    R.groups.map((g) => { const b = g.items.filter((x) => x.bad).length, l = g.items.length - b; return row(`<div class="res"><span>${esc(g.name)}</span>${g.skipped ? "<span>dilewati</span>" : !g.ok ? `<span class="bad">${b || ""} gagal</span>` : l ? `<span class="look">${l} catatan</span>` : '<span class="ok">lolos</span>'}</div>`, `<div class="axis chk">${g.items.map((x) => (x.t == null ? "" : `<button class="mk ${x.bad ? "bad" : ""}" data-i="${all.findIndex((q) => q.g === g && q.t === x.t && q.text === x.text)}" style="left:${pc(clamp(x.t, 0, D.total))}" aria-pressed="false" aria-label="${esc(`${x.bad ? "Gagal" : "Perlu dilihat"}, ${g.name}, detik ${nf(x.t, 1)}: ${x.text}`)}"></button>`)).join("")}</div>`); }).join("") +
+    (R.groups.length ? `<div class="find off num" id="find" aria-live="polite"></div>` : "") +
+    (tabs.length ? `<div class="sheets off"><h3 class="sub">Lembar yang dilihat reviewer</h3><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button class="btn" role="tab" data-tab="${k}">${n} (${R.sheets[k].length})</button>`).join("")}</div><div class="thumbs"></div></div>` : "") +
+    `<div class="people off"><div><h3 class="sub">Penonton buta, cuma lihat gambar</h3>${v.jelas ? `<div class="score num"><div><b>${v.jelas}</b><span>jelas</span></div>${v.lucu ? `<div><b>${v.lucu}</b><span>lucu</span></div>` : ""}</div>` : `<p>${v.text ? esc(v.text) : "Nilainya belum tercatat di PLAN.md."}</p>`}</div>
+      <div><h3 class="sub">Pembaca naskah</h3>${R.gold.length ? `<ul class="list">${R.gold.map((g) => `<li><b>Ronde ${g.round}</b> · ${g.n === 0 ? "tidak ada masalah" : g.n ? `${g.n} masalah` : esc(g.blocker.replace(/[`*]/g, ""))}<em class="clamp">${esc(g.act.replace(/[`*]/g, ""))}</em></li>`).join("")}</ul>` : "<p>Belum ada ronde yang tercatat.</p>"}</div></div>` +
+    (R.fixed.length ? `<details class="off"><summary>${R.fixed.length} temuan dari gambar dan pembetulannya</summary><ul class="list">${R.fixed.map((x) => `<li>${esc(x.wrong.replace(/[`*]/g, ""))}<em>${esc(x.fix.replace(/[`*]/g, ""))}</em></li>`).join("")}</ul></details>` : "");
+  const show = (x) => { const f = $("#find"); if (!f) return; const loose = all.filter((q) => q.t == null); f.innerHTML = x ? `<b>${sec(x.t)}</b> · ${esc(x.g.name)}${x.id || x.who ? ` · ${esc(x.id || x.who)}` : ""}: ${esc(x.text)}${x.dur ? `, selama ${sec(x.dur)}` : ""}` : loose.length ? loose.map((q) => `${esc(q.g.name)}: ${esc(q.text)}`).join("<br>") : all.length ? "Klik satu tanda untuk melompat ke momennya." : "Semua cek lolos tanpa catatan."; };
+  show(mark != null ? all[mark] : null);
+  $$(".mk", s).forEach((b) => { const x = all[b.dataset.i]; b.ariaPressed = String(+b.dataset.i === mark); b.onclick = () => { mark = +b.dataset.i; $$(".mk", s).forEach((q) => (q.ariaPressed = String(q === b))); pause(); seek(x.t); show(x); }; tipOn(b, () => `${esc(x.text)}<small>${esc(x.id || x.who || x.g.name)} · ${sec(x.t)}</small>`); });
+  const th = () => { $$("[data-tab]", s).forEach((b) => (b.ariaSelected = String(b.dataset.tab === sheetTab))); const box = $(".thumbs", s); if (!box) return; box.innerHTML = R.sheets[sheetTab].map((f, i) => `<button data-i="${i}" aria-label="Buka ${esc(f.name)}"><img loading="lazy" alt="" src="/thumb/${f.path.split("/").map(encodeURIComponent).join("/")}?v=${f.v}"></button>`).join(""); };
+  $$("[data-tab]", s).forEach((b) => (b.onclick = () => { sheetTab = b.dataset.tab; th(); })); th();
+  const box = $(".thumbs", s); if (box) box.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const f = R.sheets[sheetTab][b.dataset.i]; $("#dlg").className = ""; $("#dlg img").hidden = false; $("#dlg article").hidden = true; $("#dlg img").src = `${furl(f.path)}?v=${f.v}`; $("#dlg img").alt = f.name; $("#dlgn").textContent = f.name; $("#dlg").showModal(); };
+}
+$("#dlgx").onclick = () => $("#dlg").close(); $("#dlg").onclick = (e) => { if (e.target === $("#dlg")) $("#dlg").close(); };
+
+// ---------- kirim ----------
+const STATE = { scheduled: "terjadwal", published: "sudah tayang", sent: "sudah tayang", draft: "draf", error: "gagal" }, SITE = { youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok", threads: "Threads" };
+function kirim() {
+  const files = [["Render akhir", D.master && { path: D.master.path, size: D.master.size }], ["Untuk diunggah", D.upload], ["Kecil, untuk HP", D.preview]], have = files.filter(([, f]) => f);
+  $("#s-kirim").innerHTML = head("kirim", "Kirim", D.posts.length ? `${D.posts.length} tujuan tercatat.` : have.length ? "File sudah ada, belum ada postingan yang tercatat." : "Belum ada file untuk dikirim.") + note(D.upload?.stale && "File unggahan lebih lama dari render akhir. Buat ulang dulu sebelum diposting.") +
+    `<div class="out off num"><div><h3 class="sub">File</h3>${have.length ? `<ul class="list">${have.map(([n, f]) => `<li><a href="${furl(f.path)}" target="_blank">${n}<small>${mb(f.size)}</small></a></li>`).join("")}</ul>` : "<p>Belum dirender.</p>"}</div>
+     <div><h3 class="sub">Postingan</h3>${D.posts.length ? `<ul class="list">${D.posts.map((p) => { const st = String(p.state || "").toLowerCase(), a = `${SITE[p.to] || esc(p.to)}<small>${STATE[st] || esc(st) || "tercatat"}${p.at ? ", " + when(p.at) : ""}</small>`; return `<li>${/^https:\/\//.test(p.url || "") ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${a}</a>` : `<span>${a}</span>`}</li>`; }).join("")}</ul>` : `<p>${D.titles?.[0] ? `Judul yang disiapkan: ${esc(D.titles[0])}` : "Judul belum ditulis di PLAN.md."}</p>`}</div></div>`;
+}
+
+// ---------- ringkasan tahap ----------
+function nav() {
+  const have = D.lines?.filter((l) => l.audio).length || 0, n = D.lines?.length || 0, f = D.total && film(), m = D.master, R = D.review, bad = R?.groups.reduce((n, g) => n + (g.ok ? 0 : Math.max(1, g.items.filter((x) => x.bad).length)), 0), look = R?.groups.flatMap((g) => g.items).filter((x) => !x.bad).length, on = new Set(L.jobs.filter((j) => j.ep === EP && !j.waiting).map((j) => j.where)); if (L.renders.some((r) => r.ep === EP)) on.add("frame");
+  const S = { naskah: [n ? (/^ya\b/i.test(D.approved || "") ? "done" : "warn") : "", `${n} baris`], suara: [have && have === n ? "done" : have ? "warn" : "", `${have}/${n}`], frame: [f ? (f.stale ? "warn" : f === m ? "done" : "warn") : "", f ? `${nf(f.frames)}${f === m ? "" : " draf"}` : "belum"], gabung: [m ? (m.stale ? "warn" : "done") : "", m ? sec(m.dur) : "belum"], review: [R?.groups.length ? (bad ? "bad" : R.stale ? "warn" : "done") : "", R?.groups.length ? (bad ? `${bad} gagal` : look ? `${look} catatan` : "lolos") : "belum"], kirim: [D.posts?.length ? "done" : "", D.posts?.length ? `${D.posts.length} tujuan` : "belum"] };
+  const now = $("#nav [aria-current=true]")?.dataset.s; $("#nav").innerHTML = ST.map(([k, x]) => `<a href="#s-${k}" data-s="${k}" ${now === k ? 'aria-current="true"' : ""}><span class="st ${on.has(k) ? "run" : S[k][0]}"></span><span>${x}</span><span class="num">${on.has(k) ? "jalan" : S[k][1]}</span></a>`).join("");
+  $$("#nav a").forEach((a) => (a.onclick = (e) => { e.preventDefault(); goto(a.dataset.s); }));
+}
+const goto = (k) => $("#s-" + k).scrollIntoView({ behavior: RM.matches ? "auto" : "smooth", block: "start" });
+const ANIM = { suara: playSuara, frame: playFrame, gabung: playGabung };
+const watch = new IntersectionObserver((es) => { for (const e of es) { const k = e.target.id.slice(2); if (e.isIntersecting && e.target.childElementCount && !seen.has(k) && ANIM[k] && D?.total) { seen.add(k); ANIM[k](); } } }, { rootMargin: "0px 0px -45% 0px" });
+ST.forEach(([k]) => watch.observe($("#s-" + k)));
+let sp = 0; addEventListener("scroll", () => { sp ||= requestAnimationFrame(() => { sp = 0; const end = innerHeight + scrollY > document.body.scrollHeight - 4, a = end ? "kirim" : ST.map(([k]) => k).filter((k) => $("#s-" + k).getBoundingClientRect().top < innerHeight * 0.3).at(-1); $$("#nav a").forEach((x) => (x.dataset.s === a ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current"))); }); }, { passive: true });
+$("#flow").addEventListener("click", (e) => { const b = e.target.closest("[data-again]"); if (b) ANIM[b.dataset.again](); });
+
+// ---------- keterangan melayang ----------
+const T = $("#tip");
+function tip(e, html) { if (!html) return T.classList.remove("on"); T.innerHTML = html; T.classList.add("on"); const w = T.offsetWidth, h = T.offsetHeight; T.style.transform = `translate(${clamp(e.clientX + 12, 8, innerWidth - w - 8)}px,${e.clientY + 18 + h > innerHeight ? e.clientY - h - 10 : e.clientY + 18}px)`; }
+function tipOn(el, html) { el.onpointermove = (e) => tip(e, html()); el.onpointerleave = () => tip(); }
+
+// ---------- proses: dari ide pertama sampai diposting ----------
+const KIND = { naskah: "Naskah", goldfish: "Goldfish", frame: "Adegan dan frame", suara: "Suara", audit: "Audit", mata: "Penonton gambar", render: "Render", kirim: "Posting" };
+let H = null, step = 0, auto = 0;
+const lama = (s) => (s < 90 ? `${Math.max(5, Math.round(s))} detik` : s < 3600 ? `${Math.round(s / 60)} menit` : `${Math.floor(s / 3600)} jam ${Math.round((s % 3600) / 60)} menit`);
+const jam = (t) => new Date(t * 1000).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }), hari = (t) => new Date(t * 1000).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
+const thumbUrl = (p) => "/thumb/" + p.split("/").map(encodeURIComponent).join("/") + "?w=200";
+function role(w) {
+  const d = w.toLowerCase();
+  if (/bored|bosan|bosen|scroller/.test(d)) return "Penonton bosenan"; if (/logi[ck]/.test(d)) return /penonton|viewer/.test(d) ? "Penonton dan logika" : "Pembaca logika"; if (/blind/.test(d)) return "Penonton buta";
+  if (/picture review|picture audit|review pic|tinjau|cek gambar|periksa|peninjau|audit|picture review|changed/.test(d)) return "Peninjau gambar"; return "Penonton baru";
+}
+const plain = (s) => s.replace(/^#+\s*/gm, "").replace(/\*\*|__|`/g, "").replace(/^\s*[-*]\s+/gm, "").replace(/^\|?[\s:|-]+\|?$/gm, "").replace(/\|/g, " ").replace(/\s+/g, " ").trim();
+const rich = (s) => esc(s).replace(/^#+\s*(.+)$/gm, "<b>$1</b>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/`([^`\n]+)`/g, "$1").replace(/^(\s*)[-*]\s+/gm, "$1• ");
+// kata yang benar-benar baru ditandai; yang sama dibiarkan
+function words(a, b) {
+  const A = a.split(/\s+/), B = b.split(/\s+/), n = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""), M = Array.from({ length: A.length + 1 }, () => new Uint8Array(B.length + 1));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) M[i][j] = n(A[i]) === n(B[j]) ? M[i + 1][j + 1] + 1 : Math.max(M[i + 1][j], M[i][j + 1]);
+  let i = 0, j = 0; const out = []; while (j < B.length) { if (i < A.length && n(A[i]) === n(B[j])) { out.push(esc(B[j])); i++; j++; } else if (i < A.length && M[i + 1][j] >= M[i][j + 1]) i++; else { out.push(`<mark>${esc(B[j])}</mark>`); j++; } }
+  return out.join(" ").replace(/<\/mark> <mark>/g, " ");
+}
+const speaker = (w) => (w ? `<span class="w" style="--c:${COLS[w] || "var(--ink2)"}">${esc(name(w))}</span>` : "");
+const swap = (w, a, b) => `<li>${speaker(w)}<span class="old">${esc(a)}</span><span class="new">${words(a, b)}</span></li>`;
+
+function titles() {       // judul tiap langkah, dengan nomor ronde yang jalan terus
+  let g = 0, a = 0, m = 0; const seen = {};
+  for (const s of H.steps) {
+    s.rounds = []; for (const r of [...(s.readers || [])].sort((x, y) => x.t0 - y.t0)) { const z = s.rounds.at(-1); if (z && r.t0 - z.t0 < 60) z.list.push(r); else s.rounds.push({ t0: r.t0, list: [r] }); }
+    const again = seen[s.k]; seen[s.k] = 1;
+    if (s.k === "goldfish") { const from = g + 1; for (const r of s.rounds) r.n = ++g; s.title = !s.rounds.length ? "Goldfish" : from === g ? `Goldfish ronde ${g}` : `Goldfish ronde ${from}–${g}`; }
+    else if (s.k === "mata") { const from = m + 1; for (const r of s.rounds) r.n = ++m; s.title = !s.rounds.length ? "Dilihat penonton" : from === m ? `Penonton gambar ${m}` : `Penonton gambar ${from}–${m}`; }
+    else if (s.k === "audit") s.title = `Audit ${++a}`;
+    else s.title = { naskah: again ? "Naskah diganti" : "Ide dan naskah ditulis", frame: again ? "Adegan dibetulkan" : "Adegan dan frame dibuat", suara: again ? "Suara diganti" : "Suara direkam", render: again ? "Render lagi" : "Render", kirim: "Posting" }[s.k];
+  }
+}
+function whatFor(s) {
+  const n = s.rounds.reduce((x, r) => x + r.list.length, 0), c = s.checks || [], bad = (x) => x.g.reduce((q, g) => q + (g.ok ? 0 : Math.max(1, g.bad.length)), 0), fr = Math.max(s.frames || 0, s.npics || s.pics?.length || 0), sw = s.edits.length + (s.versions || []).reduce((q, i) => q + (H.versions[i].diff.edit.length || 0), 0);
+  return { n, c, bad, fr, sw, line: { goldfish: `${n} pembaca baru cuma dikasih naskahnya, lalu ditanya apa yang mereka tangkap.`, mata: `${n} orang baru cuma melihat gambarnya, tanpa tahu ceritanya.`, naskah: sw ? `${sw} baris diganti.` : "Menulis dialog dan urutan kejadiannya.", frame: fr ? `${nf(fr)} frame digambar untuk dilihat.` : "Mengatur tempat, orang, kamera dan tangan.", audit: c.length ? `Dicek mesin ${c.length} kali, dibetulkan di antaranya.` : fr ? `Mengecek dan membetulkan, ${nf(fr)} frame digambar.` : "Mengukur muka, sentuhan, tangan dan suara.", suara: s.takes?.length ? `${s.takes.length} rekaman masuk, lalu dipotong per baris.` : "Memotong suara, efek dan musik.", render: "Semua frame digambar penuh, lalu digabung dengan suara.", kirim: "Videonya dikirim ke akun." }[s.k] };
+}
+function panel(play) {
+  const s = H.steps[step], P = $(".panel"), w = whatFor(s), day = hari(s.t0);
+  const parts = [];
+  if (step === 0 && H.ideas.length) parts.push(`<div class="block"><h3>Ide ${H.ideas.length > 1 ? "pertama" : ""}</h3><p class="fact" style="font:600 22px/1.35 var(--round);color:var(--ink)">${esc(H.ideas[0].text)}</p></div>`);
+  H.ideas.slice(1).forEach((x, i) => { const here = H.steps.findLastIndex((q) => q.t0 <= x.at + 5); if (Math.max(0, here) === step) parts.push(`<div class="block"><h3>Idenya diganti</h3><ul class="diff"><li><span class="old">${esc(H.ideas[i].text)}</span><span class="new" style="font:600 20px/1.35 var(--round);margin-top:6px">${esc(x.text)}</span></li></ul></div>`); });
+  // ronde pembaca, dan sesudah tiap ronde: baris yang diganti
+  const ver = (s.versions || []).map((i) => ({ i, t: H.versions[i - 1].at, d: H.versions[i].diff, a: H.versions[i - 1], b: H.versions[i] })), used = new Set();
+  const diffs = (from, to, title) => {
+    const e = s.edits.filter((x) => x[0] >= from && x[0] < to), v = ver.filter((x) => x.t >= from && x.t < to); let h = "";
+    for (const x of v) { const d = x.d, c = [d.edit.length && `${d.edit.length} diganti`, d.add.length && `${d.add.length} baru`, d.cut.length && `${d.cut.length} dibuang`].filter(Boolean).join(", "); for (const q of d.edit) used.add(q[1]); if (c) h += `<div class="block"><h3>${title}<span>${esc(x.a.name)} ke ${esc(x.b.name === "sekarang" ? "versi terakhir" : x.b.name)}: ${c}</span></h3><ul class="diff">${d.edit.map((q) => swap(...q)).join("")}${d.add.map((q) => `<li>${speaker(q[0])}<span class="new"><mark>${esc(q[1])}</mark></span></li>`).join("")}${d.cut.map((q) => `<li>${speaker(q[0])}<span class="old">${esc(q[1])}</span></li>`).join("")}</ul></div>`; }
+    const rest = e.filter((x) => !used.has(x[1])); if (rest.length) h += `<div class="block"><h3>${title}<span>${rest.length} baris</span></h3><ul class="diff">${rest.map((x) => swap("", x[1], x[2])).join("")}</ul></div>`; return h;
+  };
+  if (s.rounds.length) {
+    const pre = diffs(0, s.rounds[0].t0, "Naskahnya diganti dulu"); if (pre) parts.push(pre);
+    s.rounds.forEach((r, i) => {
+      parts.push(`<div class="block"><h3>${s.k === "goldfish" ? "Ronde" : "Putaran"} ${r.n || i + 1}<span class="num">jam ${jam(r.t0)}</span></h3><div class="people2">${r.list.map((x) => `<article class="rd"><h4>${role(x.who)}<span class="num">${lama(x.t1 - x.t0)}</span></h4>${x.jelas || x.lucu ? `<div class="mks num">${["jelas", "lucu"].filter((k) => x[k]).map((k) => `<div class="${x[k] < 7 ? "low" : ""}"><b>${nf(x[k], x[k] % 1 ? 1 : 0)}</b><span>${k}</span></div>`).join("")}</div>` : x.blok != null ? `<div class="mks num"><div class="${x.blok ? "low" : ""}"><b>${x.blok}</b><span>masalah besar</span></div></div>` : ""}<p>${esc(plain(x.text).slice(0, 420))}</p><button class="btn" data-read="${s.readers.indexOf(x)}">Baca semua</button></article>`).join("")}</div></div>`);
+      parts.push(diffs(r.t0, s.rounds[i + 1]?.t0 ?? 1e12, s.k === "goldfish" ? "Diganti karena Goldfish" : "Diganti sesudah itu"));
+    });
+  }
+  if (w.c.length) {
+    const all = [], last = w.c.at(-1).g.flatMap((g) => g.bad.map((b) => g.key + b.text + b.who));
+    w.c.forEach((c, i) => c.g.forEach((g) => { for (const b of g.bad) { const id = g.key + b.text + b.who, o = all.find((x) => x.id === id && Math.abs((x.t ?? 0) - (b.t ?? 0)) < 1.5); if (!o) all.push({ id, i, g, ...b, fixed: !last.includes(id) }); else o.i2 = i; } }));
+    parts.push(`<div class="block"><h3>Hasil cek mesin</h3><ol class="runs num">${[...new Set([0, w.c.length - 1])].map((i) => { const c = w.c[i], f = c.g.filter((g) => !g.ok), one = f.flatMap((g) => g.bad.map((b) => `${esc(g.name)}: ${b.t == null ? "" : `di detik ${nf(b.t, 1)} `}${esc(b.text)}`)); return `<li class="${f.length ? "bad" : "ok"}">${w.c.length < 2 ? "Satu kali cek" : i ? `Cek terakhir, yang ke-${w.c.length}` : "Cek pertama"}, ${jam(c.t)}<b>${f.length ? `${f.length} dari ${c.g.length} gagal` : `Semua ${c.g.length} lolos`}</b>${one.length === 1 ? one[0] : one.length ? `${one.length} momen` : ""}</li>`; }).join("")}</ol>${all.length > 1 ? `<ul class="fails num">${all.slice(0, 24).map((x) => `<li><b>${x.t == null ? "" : sec(x.t)}</b><span>${esc(x.g.name)}${x.who ? ` · ${esc(x.who.split(" ").at(-1) === x.who ? name(x.who.toUpperCase()) : x.who.startsWith("tangan") ? x.who : name(x.who.split(" ").at(-1)))}` : ""}</span><div>${esc(x.text)}</div>${x.fixed ? '<span class="fx">dibetulkan</span>' : "<span>masih ada</span>"}</li>`).join("")}</ul>` : ""}</div>`);
+  }
+  if (!s.rounds.length) parts.push(diffs(0, 1e12, "Yang diganti"));
+  if (s.takes?.length) { const by = {}; for (const x of s.takes) (by[x[1]] ||= []).push(x); parts.push(`<div class="block"><h3>Rekaman yang masuk<span>klik untuk dengar</span></h3><div class="chips num">${s.takes.slice(0, 40).map((x, i) => `<button class="btn" data-take="${i}" style="--c:${COLS[x[1]] || "#999"}">${esc(name(x[1]))} <span style="color:var(--mute)">${jam(x[2])}</span></button>`).join("")}</div></div>`); }
+  if (s.pics?.length) parts.push(`<div class="block"><h3>Frame yang digambar<span class="num">${s.npics ? `${s.pics.length} dari ${s.npics} yang tersimpan` : `${s.pics.length} tersimpan`}, urut waktu dibuat</span></h3><div class="shots num">${s.pics.map((x, i) => `<button data-pic="${i}" aria-label="Frame detik ${nf(x[1], 1)}, dibuat jam ${jam(x[2])}"><img loading="lazy" alt="" src="${thumbUrl(x[0])}"><span>${nf(x[1], 1)}</span></button>`).join("")}</div></div>`);
+  if (!parts.join("")) parts.push(`<p class="fact">${w.fr > 1 && s.k === "render" ? `<b>${nf(w.fr)}</b> frame digambar.` : "Di langkah ini yang tersimpan cuma waktunya."}</p>`);
+  const mesin = Math.min(s.machine, s.sec);
+  P.innerHTML = `<div class="ph"><div><h2><i class="k" style="--k:var(--${s.k})"></i>${s.title}</h2><p class="num" title="${esc(w.line)}">Mulai ${jam(s.t0)}, ${lama(s.sec)}${mesin > 20 ? `, ${lama(mesin)} di antaranya mesin` : ""}</p></div>
+    <div class="ctl"><button class="btn" data-go="-1" ${step ? "" : "disabled"} aria-label="Langkah sebelumnya">${Gaya.ic("left")}</button><button class="btn" data-go="1" ${step < H.steps.length - 1 ? "" : "disabled"} aria-label="Langkah berikutnya">${Gaya.ic("right")}</button><button class="btn" data-auto>${auto ? "Berhenti" : "Putar otomatis"}</button></div></div>${parts.join("")}`;
+  $$("[data-go]", P).forEach((b) => (b.onclick = () => { stop(); to(step + +b.dataset.go); })); $("[data-auto]", P).onclick = replay;
+  $$("[data-read]", P).forEach((b) => (b.onclick = () => { const x = s.readers[b.dataset.read]; read(`${role(x.who)}, ${lama(x.t1 - x.t0)}`, x.text); }));
+  $$("[data-take]", P).forEach((b) => (b.onclick = () => { stop(); clip(s.takes[b.dataset.take][0]); }));
+  $$("[data-pic]", P).forEach((b) => (b.onclick = () => { const x = s.pics[b.dataset.pic]; stop(); look(`Detik ${nf(x[1], 2)}, dibuat jam ${jam(x[2])}`, furl(x[0])); }));
+  if (play && !RM.matches) reveal(P, play === "auto");
+}
+function reveal(P, slow) {     // kejadian di langkah itu diulang: pembaca datang, baris lama dicoret lalu diganti, frame muncul satu per satu
+  const up = [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], fx = (el, k, o) => el.animate(k, { easing: EASE, fill: "backwards", ...o }), n = slow ? 1 : 0.35;
+  $$(".rd", P).slice(0, 9).forEach((x, i) => fx(x, up, { duration: 320, delay: i * 130 * n }));
+  $$(".runs li", P).forEach((x, i) => fx(x, [{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: i * 260 * n }));
+  $$(".shots button", P).forEach((x, i, a) => fx(x, [{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 200, delay: (i / a.length) * 2200 * n }));
+  $$(".diff li", P).slice(0, 14).forEach((x, i) => { const d = i * 240 * n, o = $(".old", x), w = $(".new", x); if (o) fx(o, [{ backgroundSize: "0 1.5px" }, { backgroundSize: "100% 1.5px" }], { duration: 380, delay: 120 + d }); if (w) fx(w, up, { duration: 280, delay: (o ? 420 : 120) + d }); });
+}
+function to(i, how = "klik") {
+  step = clamp(i, 0, H.steps.length - 1);
+  $$(".ribbon button").forEach((b, j) => (j === step ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
+  $$(".rail button").forEach((b, j) => { if (j === step) { b.setAttribute("aria-current", "step"); const r = $(".rail"), y = b.getBoundingClientRect().top - r.getBoundingClientRect().top + r.scrollTop; if (y < r.scrollTop + 40 || y > r.scrollTop + r.clientHeight - 80) r.scrollTop = y - r.clientHeight / 2; } else b.removeAttribute("aria-current"); });
+  panel(how); const top = $(".stage").getBoundingClientRect().top; if (how !== "awal" && top < 0) scrollTo({ top: scrollY + top - 76, behavior: "auto" });
+}
+function stop() { clearTimeout(auto); auto = 0; const b = $("[data-auto]"); if (b) b.textContent = "Putar otomatis"; }
+// Putar otomatis: seluruh pembuatannya diulang dalam satu layar (ulang.js)
+let ul = null;
+function replay() {
+  stop(); ul?.close(); const M = $("#proses"), kids = [...M.children]; if (!H?.jobs?.length) return start();
+  kids.forEach((x) => (x.style.display = "none")); scrollTo(0, 0);
+  ul = Ulang.open(M, H, { esc, nf, name, col, role, lama, jam, thumbUrl, ICO, plain, closed: () => { ul = null; kids.forEach((x) => (x.style.display = "")); $("[data-auto]")?.focus(); } });
+  if (!ul) { kids.forEach((x) => (x.style.display = "")); start(); }
+}
+function start() { if (step >= H.steps.length - 1) step = 0; const run = () => { const s = H.steps[step], much = s.rounds.length * 1200 + Math.min(14, s.edits.length) * 260 + (s.pics?.length ? 2200 : 0) + (s.checks?.length || 0) * 300; auto = setTimeout(() => { if (step >= H.steps.length - 1) { stop(); return panel(); } step++; run(); }, clamp(2400 + much, 2600, 7500)); to(step, "auto"); }; run(); }
+function read(t, text) { const d = $("#dlg"); d.className = "text"; $("#dlgn").textContent = t; $("img", d).hidden = true; $("article", d).hidden = false; $("article", d).innerHTML = rich(text); d.showModal(); d.scrollTop = 0; }
+function look(t, src) { const d = $("#dlg"); d.className = "text"; $("#dlgn").textContent = t; $("article", d).hidden = true; $("img", d).hidden = false; $("img", d).src = src; $("img", d).alt = t; d.showModal(); }
+
+const fit = () => $$(".ribbon em").forEach((x) => (x.style.visibility = x.scrollWidth > x.clientWidth ? "hidden" : ""));      // nama hanya kalau muat
+addEventListener("resize", fit);
+function proses(keep) {
+  const M = $("#proses"); if (!H || H.error || !H.steps?.length) { $(".hero").innerHTML = `<div><p class="idea">${H?.error ? "Riwayatnya belum bisa dibaca" : "Belum ada riwayat"}</p><p>${esc(H?.error || "Log sesi untuk episode ini tidak ditemukan di Mac ini.")}</p></div>`; for (const q of [".ribbon", ".legend", ".rail", ".panel"]) $(q, M).innerHTML = ""; $(".stage", M).hidden = true; return; }
+  $(".stage", M).hidden = false; titles(); const idea = H.ideas.at(-1)?.text || H.title, old = H.ideas.slice(0, -1), n = (k) => H.steps.reduce((q, s) => q + (s[k]?.length || 0), 0);
+  $(".hero").innerHTML = `<div>${old.map((x) => `<p class="was"><s>${esc(x.text)}</s></p>`).join("")}<p class="idea">${esc(idea)}</p></div><div class="total num"><span class="big">${lama(H.active)}</span><span>kerja aktif, ${H.steps.length} langkah</span></div>`;
+  $(".ribbon").innerHTML = H.steps.map((s, i) => `<button data-i="${i}" style="--k:var(--${s.k});flex-grow:${s.sec}" aria-label="${esc(`Langkah ${i + 1}: ${s.title}, ${lama(s.sec)}`)}"><em>${{ frame: "Frame", mata: "Penonton" }[s.k] || KIND[s.k]}, ${lama(s.sec)}</em></button>`).join(""); $(".ribbon").classList.toggle("many", H.steps.length > 14); fit(); document.fonts.ready.then(fit);
+  $(".legend").hidden = H.steps.length <= 14;
+  $(".legend").innerHTML = Object.keys(KIND).filter((k) => H.kinds[k]).map((k) => `<span><i class="k" style="--k:var(--${k})"></i>${KIND[k]} <b>${lama(H.kinds[k])}</b></span>`).join("");
+  let d = ""; $(".rail").innerHTML = H.steps.map((s, i) => { const h = hari(s.t0), x = h !== d ? `<div class="day">${h}</div>` : ""; d = h; return `<li>${x}<button data-i="${i}"><i class="k" style="--k:var(--${s.k})"></i><span>${s.title}<small>${lama(s.sec)}</small></span></button></li>`; }).join("");
+  $$(".ribbon button, .rail button").forEach((b) => { b.onclick = () => { stop(); to(+b.dataset.i); }; if (b.parentElement.className === "ribbon") { const s = H.steps[b.dataset.i]; tipOn(b, () => `${s.title}<small>${lama(s.sec)}, mulai ${jam(s.t0)}</small>`); } });
+  to(keep ? step : 0, "awal");
+}
+async function loadHist(id, keep) {
+  if (!keep) ul?.close();
+  if (!keep) { stop(); H = null; $("#proses .hero").innerHTML = '<div><p class="idea">Membaca riwayat…</p></div>'; $("#proses .stage").hidden = true; $(".ribbon").innerHTML = $(".legend").innerHTML = ""; }
+  let h; try { h = await (await fetch(`/api/alur/${id}/riwayat`, { cache: "no-store" })).json(); } catch (e) { h = { error: e.message }; }
+  if (id !== EP) return; H = h; if (H.ideas) H.ideas = H.ideas.filter((x) => !/\$\w|\.(md|tsv|js|py)\b/.test(x.text)); bar(); proses(keep);
+}
+let VIEW = store.get("ngh-alur") || "proses";
+const short = (e) => (e.title.match(/"([^"]+)"/)?.[1] || e.title).slice(0, 50);
+function bar() {      // judul halaman dan episode yang menyala di menu kiri
+  const e = eps?.find((x) => x.id === EP); if (!e) return; $("#ttl").textContent = short(e); document.title = `${short(e)} · Alur`;
+  $("#sub").textContent = EP + (VIEW === "isi" ? (D?.source ? `, ${sec(D.source.dur)}` : ", belum ada video") : H?.t0 ? `, ${hari(H.t0)}` : "");
+  $$(".it[data-ep]").forEach((b) => (b.dataset.ep === EP ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+}
+let eps = null;
+function show(v) {
+  if (v !== "proses") ul?.close(); VIEW = v; store.set("ngh-alur", v); $("#proses").hidden = v !== "proses"; $("#isi").hidden = v !== "isi"; $$("[data-view]").forEach((b) => (b.ariaPressed = String(b.dataset.view === v))); bar(); stop(); pause(); one.pause(); scrollTo(0, 0);
+  if (v === "isi" && D) { draw(); requestAnimationFrame(() => ST.forEach(([k]) => { watch.unobserve($("#s-" + k)); watch.observe($("#s-" + k)); })); }
+}
+$$("[data-view]").forEach((b) => (b.onclick = () => show(b.dataset.view)));
+addEventListener("keydown", (e) => { if (VIEW !== "proses" || !H?.steps?.length || e.target.closest("select,dialog") || e.metaKey || e.altKey) return; if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); stop(); to(step + (e.key === "ArrowRight" ? 1 : -1)); } });
+
+// ---------- muat ----------
+function draw() {
+  bar(); tip();
+  if (!D.total) { ST.forEach(([k]) => ($("#s-" + k).innerHTML = "")); $("#s-naskah").innerHTML = '<div class="none">Episode ini belum punya timing. Jalankan <b>build_timing.py</b> dulu, lalu semua tahap muncul di sini.</div>'; $("#scrub").innerHTML = ""; D.lines = []; vid.removeAttribute("src"); return nav(); }
+  ruler(); naskah(); suara(); frame(); gabung(); review(); kirim(); nav(); paint.force = true; paint();
+}
+let want = 0;
+async function load(id, quiet) {
+  const n = ++want; if (!quiet) { pause(); document.body.style.cursor = "progress"; }
+  let d; try { const r = await fetch("/api/alur/" + id, { cache: "no-store" }); d = await r.json(); if (!r.ok) throw new Error(d.error); } catch (e) { document.body.style.cursor = ""; if (!quiet) $("#s-naskah").innerHTML = `<div class="none">Data ${esc(id)} gagal dibaca: ${esc(e.message)}</div>`; return; }
+  if (n !== want) return; document.body.style.cursor = ""; const before = D?.source && EP === id ? D.source.path + D.source.at : null, was = !vid.paused; D = d; EP = id;
+  if (!quiet) { t = 0; cur = null; hot = null; solo = null; mark = null; seen.clear(); }
+  store.set("ngh-ep", JSON.stringify(id)); history.replaceState(null, "", "#" + id); $("#ep").value = id;
+  $("#novid").hidden = Boolean(d.source); $("#play").disabled = !d.source; vid.hidden = !d.source;
+  if (d.source && before !== d.source.path + d.source.at) { vid.src = `${furl(d.source.path)}?v=${Math.round(d.source.at)}`; if (quiet && t) vid.currentTime = t / speed(); }
+  vid.muted = ownMix(); vid.preservesPitch = true;
+  for (const k of Object.keys(TRACK)) { const u = d.tracks?.[k] ? furl(d.tracks[k].url) : ""; if (sound[k].dataset.u !== u) { sound[k].dataset.u = u; if (u) sound[k].src = u; } }
+  if (!quiet) loadHist(id);
+  $("#clk2").textContent = d.source ? (d.source.kind === "jadi" ? `video jadi, ${sec(d.source.dur)}` : "draf, 10 gambar per detik") : ""; if (VIEW === "isi") draw(); bar(); $("#papan").href = "/#" + EP;
+  if (was && quiet) play(); if (!quiet) { scrollTo(0, 0); requestAnimationFrame(() => ST.forEach(([k]) => { watch.unobserve($("#s-" + k)); watch.observe($("#s-" + k)); })); }
+}
+const TOOL = { render: "render", periksa: "cek dan draf", master_upload: "file unggahan", cut_takes: "potong suara", rekam: "rekam suara", stills: "ambil gambar", touch: "cek sentuhan", hands: "cek tangan", heard: "cek ucapan", face_check: "cek muka", cek: "cek ukuran", voice_same: "cek orang", audio: "efek dan musik", build_timing: "timing" };
+async function poll() {
+  let wait = 4000;
+  if (!document.hidden) try {
+    const x = await (await fetch("/api/alur/live?ep=" + EP, { cache: "no-store" })).json(); L = x; const by = new Map(); for (const j of x.jobs) if (!by.has(j.ep) || by.get(j.ep).sec < j.sec) by.set(j.ep, j);
+    const html = [...by.values()].slice(0, 3).map((j) => { const r = x.renders.find((q) => q.ep === j.ep && q.parts.length), p = r && r.parts.reduce((s, q) => s + q.done, 0) / r.parts.reduce((s, q) => s + q.b - q.a, 0); return `<button class="btn num ${j.waiting ? "wait" : ""}" data-ep="${esc(j.ep)}" data-w="${j.where}"><i class="spin"></i><span>${esc(j.ep)}: ${TOOL[j.tool] || esc(j.tool)}${j.waiting ? ", antre" : p ? ` ${nf(p * 100)}%` : ""}</span></button>`; }).join("");
+    if ($("#live").dataset.h !== html) { $("#live").dataset.h = html; $("#live").innerHTML = html; $$("#live button").forEach((b) => (b.onclick = async () => { if (b.dataset.ep !== EP) await load(b.dataset.ep); show("isi"); goto(b.dataset.w); })); }
+    if (x.hist && H?.stamp && x.hist > H.stamp + 60000 && !auto && !ul && !$("#dlg").open && VIEW === "proses") { const last = step === H.steps.length - 1; await loadHist(EP, true); if (last) to(H.steps.length - 1, "awal"); }
+    if (D && VIEW === "isi") { nav(); work(); if (x.rev && x.rev !== D.rev && vid.paused) await load(EP, true); } if (x.jobs.length || x.renders.length) wait = 1200;
+  } catch {}
+  setTimeout(poll, wait);
+}
+let rz = 0, rw = 0; new ResizeObserver(() => { const w = axisW(); if (!D || !w || w === rw) return; rw = w; clearTimeout(rz); rz = setTimeout(() => { geo = null; ruler(); naskah(); frame(); drawVoice(); drawMix(); paint.force = true; paint(); }, 120); }).observe($("#scrub"));
+eps = await (await fetch("/api/episodes")).json(); $("#ep").innerHTML = eps.map((e) => `<option value="${esc(e.id)}">${esc(e.id.split("-")[0])} · ${esc(short(e))}</option>`).join("");
+Gaya.menu("Riwayat produksi", `<div class="only"><div class="lab">Episode</div>${[...eps].reverse().map((e) => `<button class="it" data-ep="${esc(e.id)}" title="${esc(e.title)}"><img class="ep" src="/akun-img/ep-${encodeURIComponent(e.id)}-480.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="t">${esc(short(e))}</span><span class="n">${esc(e.id.split("-")[0])}</span></button>`).join("")}</div>`);
+$('.side a[href="/"]').id = "papan"; $$(".it[data-ep]").forEach((b) => (b.onclick = () => load(b.dataset.ep))); Gaya.seg($("#vw")); Gaya.fluid($(".rail"), "button:not([aria-current])"); Gaya.fluid($("#nav"), "a:not([aria-current])");
+$("#ep").onchange = (e) => load(e.target.value); addEventListener("hashchange", () => { const h = decodeURIComponent(location.hash.slice(1)); if (h !== EP && eps.some((e) => e.id === h)) load(h); });
+let first = decodeURIComponent(location.hash.slice(1)); if (!eps.some((e) => e.id === first)) { try { first = JSON.parse(store.get("ngh-ep")); } catch {} } if (!eps.some((e) => e.id === first)) first = eps.at(-1)?.id;
+show(VIEW); if (first) await load(first); else $("#s-naskah").innerHTML = '<div class="none">Belum ada episode. Buat dengan <b>./new_episode.sh</b> di folder ngh-vid.</div>'; poll();
+</script>
+</body>
+</html>

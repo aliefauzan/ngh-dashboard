@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jadwal · ngh-vid</title>
+<link rel="stylesheet" href="/gaya.css">
+<style>
+  .cal { --lab: 121px; --jam: 42px; overflow: hidden; margin-bottom: 30px; } .scr { overflow-x: auto; } .cal .in { min-width: 1010px; }
+  .rw { display: grid; grid-template-columns: var(--lab) var(--jam) repeat(7, minmax(0, 1fr)); } .cal .rw + .rw, .cal .who, .cal .who + .rw { border-top: 1px solid var(--line); }
+  .days { position: relative; align-items: center; height: 46px; background: var(--soft); font-size: 13px; font-weight: 500; color: var(--ink); } .days span { padding-left: 8px; } .days .mon { grid-column: span 2; padding-left: 14px; color: var(--mute); font-weight: 400; } .days .past { color: var(--mute); }
+  .days b { display: inline-block; margin-left: -1px; padding: 4px 9px; border-radius: 7px; background: var(--ink); color: #fff; font-weight: 600; }
+  .ar { position: absolute; right: 8px; top: 10px; display: flex; gap: 4px; } .ar button { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--line-strong); border-radius: 7px; background: #fff; color: var(--ink2); cursor: pointer; } .ar button:hover { background: var(--hover); } .ar button:disabled { opacity: .35; cursor: default; } .ar svg.i { width: 15px; height: 15px; }
+  .who { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 14px; color: var(--ink); font-size: 14px; font-weight: 600; } .who img { width: 24px; height: 24px; border-radius: 50%; }
+  .ln { grid-auto-rows: minmax(44px, auto); row-gap: 10px; padding: 12px 0; } .pf { grid-row: 1 / span 2; display: flex; gap: 10px; padding: 2px 0 0 14px; } .pf b { display: block; color: var(--ink); font-size: 14px; font-weight: 500; line-height: 20px; } .pf small { display: block; color: var(--ink2); font-size: 12px; line-height: 16px; white-space: nowrap; }
+  .jm { align-self: center; color: var(--mute); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .ev { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; margin: 0 6px 0 4px; padding: 0 4px; border-radius: 8px; color: var(--ink); font-size: 12px; line-height: 16px; text-decoration: none; }
+  a.ev:hover { background: var(--hover); } .ev img, .ev i { flex: none; width: 30px; height: 42px; border-radius: 5px; object-fit: cover; background: var(--sunk); } .ev span { min-width: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; } .ev em { display: block; font-style: normal; font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; } .ev em.bad { color: var(--bad); }
+  .ev.done { color: var(--mute); } .ev.done img { opacity: .45; } .ev.done em { font-weight: 500; }
+  .gap { align-self: center; justify-self: center; color: var(--mute); font-size: 13px; font-weight: 500; }
+
+  h2 { margin: 0 0 14px; color: var(--ink); font-size: 15px; font-weight: 600; line-height: 20px; }
+  .kur { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 20px 14px; } .kur article { min-width: 0; } .kur img, .kur i { display: block; width: 100%; aspect-ratio: 115 / 152; border-radius: 10px; object-fit: cover; object-position: 50% 35%; background: var(--sunk); }
+  .kur h3 { margin: 9px 0 5px; overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; } .kur p { display: flex; align-items: center; gap: 4px; margin: 0; color: var(--mute); font-size: 12px; line-height: 18px; white-space: nowrap; } .kur p .pi { width: 15px; height: 15px; border-radius: 4px; } .kur p.bad { color: var(--bad); } .kur p.warn { color: var(--warn); }
+
+  .dft { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: 14px; align-items: start; } .dft section { min-width: 0; padding: 8px 8px 10px; } .dft .who { height: 44px; padding: 0 10px; border: 0; }
+  .dft table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; } .dft col.s { width: 92px; } .dft th { height: 38px; padding: 0; color: var(--mute); font-size: 12px; font-weight: 400; text-align: left; } .dft th > span { display: inline-flex; align-items: center; gap: 5px; } .dft th .pi { width: 15px; height: 15px; border-radius: 4px; }
+  .dft td { height: 56px; padding: 0; border-top: 1px solid var(--line); color: var(--mute); font-size: 13px; line-height: 17px; } .dft :is(th, td):first-child { padding-left: 10px; } .dft td b { display: block; color: var(--ink); font-weight: 600; } .dft td small { font-size: 12px; } .dft .no { color: var(--dim); } .dft .bad { color: var(--bad); font-weight: 600; } .dft .warn { color: var(--warn); } .dft td a { color: inherit; text-decoration: none; } .dft td a.v { color: var(--ink); } .dft td a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .v { display: flex; align-items: center; gap: 11px; padding-right: 12px; color: var(--ink); font-size: 14px; font-weight: 500; line-height: 19px; } .v img, .v i { flex: none; width: 28px; height: 40px; border-radius: 5px; object-fit: cover; background: var(--sunk); }
+  .more { margin: 8px 0 0 2px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--ink2); font-size: 13px; font-weight: 500; cursor: pointer; } .more:hover { background: var(--hover); color: var(--ink); }
+  .dft td > a { display: inline-block; padding: 5px 0; }
+  @media (max-width: 560px) { .dft col.s { width: 66px; } .dft th .pi + b { display: none; } .v { gap: 8px; font-size: 13px; } .dft td { font-size: 12px; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="side" role="navigation" aria-label="Menu"></div>
+  <div class="sheet"><main class="main">
+    <div class="hd"><div><h1>Jadwal tayang</h1><p id="when" role="status"></p></div><div class="seg" id="view" role="group" aria-label="Tampilan jadwal"></div></div>
+    <div class="err" id="err" role="alert" hidden></div>
+    <div id="isi"></div>
+  </main></div>
+</div>
+<script src="/gaya.js"></script>
+<script>
+const { esc, PF, pi, img, ymd, plus, tgl, store } = Gaya, $ = (id) => document.getElementById(id);
+const PLATS = ["youtube", "instagram", "tiktok"], VIEW = { kalender: "Kalender", daftar: "Daftar" };
+// Irama unggah channel (keputusan pengguna, 23 Des 2026): YouTube dan Instagram tiga kali sehari, TikTok sekali. Kiriman di jam lain tetap tampil, dengan jamnya.
+const IRAMA = [12 * 60, 16 * 60, 19 * 60];
+let D = null, C = [], view = store.get("ngh-jadwal") in VIEW ? store.get("ngh-jadwal") : innerWidth < 700 ? "daftar" : "kalender", week = 0; const full = new Set();
+const jam = (t) => tgl(t, { hour: "2-digit", minute: "2-digit" }), menit = (t) => { const d = new Date(t); return d.getHours() * 60 + d.getMinutes(); }, mm = (m) => String(Math.floor(m / 60)).padStart(2, "0") + "." + String(m % 60).padStart(2, "0");
+const link = (r, c) => c?.url && c.state === "tayang" ? [c.url, ' target="_blank" rel="noreferrer"'] : r.alur ? ["/alur#" + encodeURIComponent(r.id), ""] : null;
+const pic = (r) => r.img ? `<img src="${esc(img(r.img))}" alt="" loading="lazy">` : "<i></i>";
+const name = (r) => (r.name || r.title).replace(/^POV: /, ""), rows = (m) => D.jadwal?.channels[m]?.rows || [];
+
+function draw(d, c) {
+  D = d; C = c; if (D.jadwal?.at) $("when").textContent = `Diperbarui ${tgl(D.jadwal.at, { day: "numeric", month: "long" })}, ${jam(D.jadwal.at)}`; if (!D.jadwal) { $("isi").innerHTML = '<div class="box empty">Jadwalnya belum pernah dibaca. Tunggu sebentar.</div>'; return; }
+  $("isi").innerHTML = view === "kalender" ? kalender() + kurang() : daftar();
+}
+
+function lane(m, p, days, today) {
+  const E = rows(m).filter((r) => r.to[p]?.at && r.to[p].state !== "belum").map((r) => ({ r, c: r.to[p], t: Date.parse(r.to[p].at) })), now = E.filter((e) => days.includes(ymd(new Date(e.t))));
+  const n = rows(m).filter((r) => r.to[p]?.state === "jadwal").length, common = (l) => { const k = {}; for (const e of l) { const q = Math.round(menit(e.t) / 30) * 30; k[q] = (k[q] || 0) + 1; } return +Object.keys(k).sort((a, b) => k[b] - k[a])[0]; };
+  const base = p === "tiktok" ? [E.length ? common(E.filter((e) => e.c.state === "jadwal").length ? E.filter((e) => e.c.state === "jadwal") : E) : 19 * 60] : [...IRAMA];
+  // tiap kiriman masuk ke jam terdekat yang masih kosong di hari itu; kalau penuh, dapat baris tambahan
+  const grid = days.map(() => []), extra = []; now.sort((a, b) => a.t - b.t);
+  for (const e of now) { const i = days.indexOf(ymd(new Date(e.t))), q = menit(e.t), slot = [...base.keys()].filter((k) => !grid[i][k]).sort((a, b) => Math.abs(base[a] - q) - Math.abs(base[b] - q))[0]; if (slot != null && (base.length < 2 || Math.abs(base[slot] - q) <= 150)) grid[i][slot] = e; else { let k = base.length; while (grid[i][k]) k++; grid[i][k] = e; extra[k - base.length] = true; } }
+  const R = now.length ? base.length + extra.length : 1;
+  let h = `<div class="pf" style="grid-area:1/1/span ${R}/2">${pi(p)}<div><b>${PF[p][0]}</b><small>${n} terjadwal</small></div></div>`;
+  if (now.length) for (let k = 0; k < R; k++) h += `<span class="jm" style="grid-area:${k + 1}/2">${k < base.length ? mm(base[k]) : ""}</span>`;
+  grid.forEach((g, i) => g.forEach((e, k) => {
+    const off = k >= base.length || Math.abs(menit(e.t) - base[k]) > 15, st = e.c.state, a = link(e.r, e.c), tag = a ? "a" : "div";
+    h += `<${tag} class="ev${st === "tayang" ? " done" : ""}" style="grid-area:${k + 1}/${i + 3}"${a ? ` href="${esc(a[0])}"${a[1]}` : ""} data-tip="${esc(`${esc(e.r.title)}<small>${tgl(e.t, { weekday: "long", day: "numeric", month: "long" })}, ${jam(e.t)}${st === "tayang" ? ", sudah tayang" : e.c.via ? ", lewat " + (e.c.via === "Studio" ? "YouTube Studio" : e.c.via) : ""}${e.c.msg ? "<br>" + esc(Gaya.alasan(e.c.msg)) : ""}</small>`)}">${pic(e.r)}<span>${st === "gagal" ? '<em class="bad">gagal</em>' : st === "cek" ? '<em class="bad">cek Studio</em>' : off || st === "tayang" ? `<em>${[off && jam(e.t), st === "tayang" && "tayang"].filter(Boolean).join(", ")}</em>` : ""}${esc(name(e.r))}</span></${tag}>`;
+  }));
+  // deretan hari tanpa kiriman, dihitung mulai hari ini
+  for (let i = 0; i < 7;) { if (grid[i].length || days[i] < today) { i++; continue; } let j = i; while (j < 7 && !grid[j].length) j++; if (j - i > 1) h += `<span class="gap" style="grid-area:1/${i + 3}/span ${R}/${j + 3}">Kosong ${j - i} hari</span>`; i = j; }
+  return `<div class="rw ln">${h}</div>`;
+}
+function kalender() {
+  const d0 = new Date(); d0.setHours(12, 0, 0, 0); const today = ymd(d0), D7 = Array.from({ length: 7 }, (_, i) => plus(d0, week * 7 + i)), days = D7.map(ymd);
+  const at = C.flatMap((c) => rows(c.m)).flatMap((r) => PLATS.map((p) => r.to[p])).filter((x) => x?.at && x.state !== "belum").map((x) => ymd(new Date(x.at))), prev = at.some((x) => x < days[0]), next = at.some((x) => x > days[6]);
+  const mon = [...new Set(D7.map((d) => d.toLocaleDateString("id-ID", { month: "long" })))].join(", ");
+  return `<div class="box cal"><div class="scr" tabindex="0" role="region" aria-label="Kalender tujuh hari"><div class="in"><div class="rw days"><span class="mon">${mon}</span>${D7.map((d) => { const k = ymd(d), t = d.toLocaleDateString("id-ID", { weekday: "long" }) + " " + d.getDate(); return `<span${k < today ? ' class="past"' : ""}>${k === today ? `<b>${t}</b>` : t}</span>`; }).join("")}<div class="ar"><button data-w="-1" aria-label="Tujuh hari sebelumnya"${prev ? "" : " disabled"}>${Gaya.ic("left")}</button><button data-w="1" aria-label="Tujuh hari berikutnya"${next ? "" : " disabled"}>${Gaya.ic("right")}</button></div></div>` +
+    C.map((c) => `<div class="who">${c.av ? `<img src="${esc(img(c.av))}" alt="">` : ""}${esc(c.m)}</div>` + PLATS.filter((p) => c.accs.some((a) => a.platform === p)).map((p) => lane(c.m, p, days, today)).join("")).join("") + "</div></div></div>";
+}
+function kurang() {
+  const L = C.flatMap((c) => rows(c.m)).map((r) => ({ r, ...Object.groupBy(PLATS.filter((p) => r.to[p]), (p) => r.to[p].state) })).filter((x) => x.gagal || x.cek || x.belum);
+  L.sort((a, b) => !!b.gagal - !!a.gagal || !!b.cek - !!a.cek || (b.belum?.length || 0) - (a.belum?.length || 0) || a.r.id.localeCompare(b.r.id));
+  const line = (t, l, cls, r) => l ? `<p class="${cls}">${t} ${l.map((p) => `<span data-tip="${esc(PF[p][0] + (r.to[p].msg ? `<small>${esc(Gaya.alasan(r.to[p].msg))}</small>` : ""))}">${pi(p, true)}</span>`).join("")}</p>` : "";
+  return L.length ? `<h2>Jadwalnya belum lengkap</h2><div class="kur">${L.map((x) => `<article title="${esc(x.r.title)}">${pic(x.r)}<h3>${esc(name(x.r))}</h3>${line("Gagal di", x.gagal, "bad", x.r)}${line("Cek Studio", x.cek, "warn", x.r)}${line("Belum di", x.belum, "", x.r)}</article>`).join("")}</div>` : "";
+}
+function daftar() {
+  const now = new Date(), besok = ymd(plus(now, 1)), hari = (t) => { const k = ymd(new Date(t)); return k === ymd(now) ? "Hari ini" : k === besok ? "Besok" : tgl(t, { day: "numeric", month: "short" }); };
+  const cell = (r, p) => { const c = r.to[p]; if (!c) return '<span class="no">–</span>'; if (c.state === "jadwal") return `<b>${hari(c.at)}</b><small>${jam(c.at)}</small>`; if (c.state === "tayang") return c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noreferrer">Tayang</a>` : "Tayang"; if (c.state === "gagal") return `<span class="bad"${c.msg ? ` data-tip="${esc(esc(Gaya.alasan(c.msg)))}"` : ""}>Gagal</span>`; if (c.state === "cek") return '<span class="warn" data-tip="Waktunya sudah lewat, tapi videonya belum kelihatan di channel">Cek Studio</span>'; return '<span class="no" title="Belum dijadwalkan">–</span>'; };
+  return `<div class="dft">${C.map((c) => {
+    const R = rows(c.m), at = (r) => Math.min(Infinity, ...PLATS.map((p) => r.to[p]).filter((x) => x?.state === "jadwal").map((x) => Date.parse(x.at))), bad = (r) => PLATS.some((p) => ["gagal", "cek"].includes(r.to[p]?.state)) ? 0 : 1;
+    const todo = R.filter((r) => PLATS.some((p) => r.to[p] && r.to[p].state !== "tayang")).sort((a, b) => bad(a) - bad(b) || (at(a) === at(b) ? a.id.localeCompare(b.id) : at(a) - at(b))), done = R.filter((r) => !todo.includes(r));
+    return `<section class="box"><div class="who">${c.av ? `<img src="${esc(img(c.av))}" alt="">` : ""}${esc(c.m)}</div><table><colgroup><col><col class="s"><col class="s"><col class="s"></colgroup><thead><tr><th>Video</th>${PLATS.map((p) => `<th><span>${pi(p, true)}<b style="font-weight:400">${PF[p][0]}</b></span></th>`).join("")}</tr></thead><tbody>${[...todo, ...(full.has(c.m) ? done : [])].map((r) => { const v = `${pic(r)}<span>${esc(name(r))}</span>`; return `<tr><td>${r.alur ? `<a class="v" href="/alur#${encodeURIComponent(r.id)}" title="${esc(r.title)}">${v}</a>` : `<div class="v" title="${esc(r.title)}">${v}</div>`}</td>${PLATS.map((p) => `<td>${cell(r, p)}</td>`).join("")}</tr>`; }).join("")}</tbody></table>${done.length ? `<button class="more" data-m="${esc(c.m)}">${full.has(c.m) ? "Sembunyikan" : "Tampilkan"} ${done.length} yang sudah tayang di semua platform</button>` : ""}</section>`; }).join("")}</div>`;
+}
+
+const v = $("view"); v.innerHTML = Object.entries(VIEW).map(([k, l]) => `<button data-v="${k}" data-l="${l}" aria-pressed="${k === view}">${l}</button>`).join(""); Gaya.seg(v);
+v.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; view = b.dataset.v; store.set("ngh-jadwal", view); for (const x of v.querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b)); if (D) draw(D, C); };
+$("isi").addEventListener("click", (e) => {
+  const w = e.target.closest("[data-w]"); if (w) { week += +w.dataset.w; const s = $("isi").querySelector(".scr").scrollLeft; draw(D, C); $("isi").querySelector(".scr").scrollLeft = s; const n = $("isi").querySelector(`[data-w="${w.dataset.w}"]`); (n.disabled ? $("isi").querySelector("[data-w]:not(:disabled)") : n)?.focus(); }
+  const m = e.target.closest(".more"); if (m) { const k = m.dataset.m; full.has(k) ? full.delete(k) : full.add(k); draw(D, C); [...document.querySelectorAll(".more")].find((x) => x.dataset.m === k)?.focus(); }
+});
+Gaya.app("Jadwal", draw);
+</script>
+</body>
+</html>

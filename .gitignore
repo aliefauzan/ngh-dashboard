@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+.venv/
+.env*
+.claude/settings.local.json
+.remember/
+
+# Angka dan riwayat: dibuat sendiri di tiap komputer
+/dashboard/state/

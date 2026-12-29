@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analitik · ngh-vid</title>
+<link rel="stylesheet" href="/gaya.css">
+<style>
+  /* Satu aksen saja di halaman ini: biru muda (--ak) untuk batang dan angka tertinggi. */
+  .sheet { background: var(--bg); } #isi { display: grid; gap: 14px; font-variant-numeric: tabular-nums; } #isi .box { min-width: 0; } h2 { margin: 0; color: var(--ink); font-size: 15px; font-weight: 600; line-height: 20px; letter-spacing: -.006em; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; } .kd { padding: 16px 20px 20px; } .hh { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 20px; margin-bottom: 18px; } .hh > span { color: var(--mute); font-size: 13px; } .hh h2 { display: flex; align-items: center; gap: 9px; }
+  .sj { color: var(--mute); font-size: 13px; line-height: 18px; } .sj b { margin-right: 7px; font-weight: 600; } .big { display: block; margin: 2px 0 4px; color: var(--ink); font-size: 40px; font-weight: 600; line-height: 48px; letter-spacing: -.03em; }
+  .tot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); } .tot > div { padding: 18px 22px 20px; } .tot > div + div { border-left: 1px solid var(--line); } .duo2 { display: flex; flex-wrap: wrap; gap: 14px 56px; } .tot .ft { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+  .br { display: grid; grid-template-columns: var(--nm, 170px) minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; } .br + .br { margin-top: var(--gp, 0); } .br .nm { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--ink); font-size: 13px; font-weight: 500; line-height: 17px; } .br .nm img { width: 24px; height: 24px; border-radius: 50%; } .br .nm small { display: block; color: var(--mute); font-size: 12px; font-weight: 400; }
+  .bt { display: flex; align-items: center; gap: 10px; padding-right: 62px; } .bt i { flex: none; width: calc(var(--w) * 1%); min-width: 8px; height: 24px; border-radius: 6px; background: var(--ak); transition: width var(--slow) var(--ease); } .bt b { color: var(--ink); font-size: 13px; font-weight: 600; }
+  .ch { position: relative; padding: 18px 20px 14px; } .ch h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; } .ch h2 img { width: 32px; height: 32px; border-radius: 50%; } .ch .big { font-size: 30px; line-height: 36px; } .ch .gr { display: flex; justify-content: space-between; gap: 20px; } .ch svg.ln { flex: 0 1 260px; min-width: 0; height: 100px; overflow: visible; } .ch svg text { fill: var(--mute); font: 12px var(--sans); }
+  .st { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 0; padding-top: 11px; border-top: 1px solid var(--line); } .st dt { color: var(--mute); font-size: 12px; } .st dd { margin: 0; color: var(--ink); font-size: 14px; font-weight: 600; }
+  .tb { padding: 8px 20px 10px; overflow-x: auto; } .tb table { width: 100%; border-collapse: collapse; } .tb th { height: 48px; padding: 0 0 0 16px; color: var(--mute); font-size: 13px; font-weight: 400; text-align: right; white-space: nowrap; } .tb th:first-child { padding: 0; color: var(--ink); font-size: 15px; font-weight: 600; text-align: left; }
+  .tb th button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; } .tb th button:hover, .tb th[aria-sort] button { color: var(--ink); } .tb th[aria-sort] button { font-weight: 600; } .tb td { height: 46px; padding: 0 0 0 16px; border-top: 1px solid var(--line); color: var(--ink); font-size: 13px; text-align: right; white-space: nowrap; } .tb td:first-child { padding: 0; text-align: left; }
+  .vd { display: flex; align-items: center; gap: 10px; font-weight: 500; line-height: 17px; } .vd img, .vd i { flex: none; width: 25px; height: 36px; border-radius: 5px; object-fit: cover; background: var(--sunk); } .vd small { display: block; color: var(--mute); font-size: 12px; font-weight: 400; } .m { color: var(--mute); } .z { color: #767069; } .m0 { color: var(--mute); font-size: 12px; } .vd a { padding: 4px 0; color: inherit; text-decoration: none; } .vd a:hover, #tb tbody tr:hover a { text-decoration: underline; } #tb tbody tr { cursor: pointer; } #tb tbody tr:hover td { background: var(--soft); } .gg { color: var(--bad); font-weight: 600; } td strong { font-weight: 600; } td .m { margin-right: 14px; }
+  .mx { display: inline-block; margin: 0 -8px 0 0; padding: 3px 8px; border-radius: 7px; background: var(--ak-soft); font-weight: 600; } .tb td:last-child .mx { margin-right: 0; } .more { display: block; margin: 8px auto 4px; } .pt td { height: 53px; } .pt th { font-size: 12px; } .pt { padding-top: 0; } .kd .tb { padding: 0; } .pt td:first-child > span { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+  .mo + .mo { margin-top: 20px; } .mo header { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--ink); font-size: 13px; font-weight: 500; } .mo header span { color: var(--mute); font-size: 12px; font-weight: 400; } .mo div { display: grid; grid-template-columns: 92px minmax(40px, 1fr) minmax(130px, auto); align-items: center; gap: 12px; min-height: 28px; color: var(--mute); font-size: 13px; } .mo i { height: 10px; border-radius: 5px; background: linear-gradient(var(--ak), var(--ak)) 0 / max(10px, calc(var(--w) * 1%)) 100% no-repeat #f3f2f0; } .mo b { color: var(--ink); font-weight: 400; text-align: right; }
+  .by { display: flex; flex-wrap: wrap; gap: 16px 56px; padding: 0 0 18px; } .by .big { font-size: 30px; line-height: 38px; } #by .tb { padding: 0; } #by .jml td { font-weight: 600; } #by td:first-child { min-width: 170px; }
+  /* Lebar: judul kolom ikut turun. Sempit: tabel digeser ke samping, nama videonya tetap di kiri */
+  @media (min-width: 1180px) { #tb { overflow: visible; } #tb th { position: sticky; top: 0; z-index: 2; background: #fff; box-shadow: 0 1px var(--line); } #tb tbody tr:first-child td { border-top: 0; } }
+  @media (max-width: 1179px) { .tb :is(th, td):first-child { position: sticky; left: 0; z-index: 1; padding-right: 10px; background: #fff; } #tb { padding-inline: 0; } #tb :is(th, td):first-child { padding-left: 16px; } #tb :is(th, td):last-child { padding-right: 16px; } }
+  @media (max-width: 1000px) { .tot { grid-template-columns: minmax(0, 1fr); } .tot > div + div { border: 0; border-top: 1px solid var(--line); } } @media (max-width: 560px) { .big { font-size: 32px; line-height: 40px; } .br { --nm: 118px; } .ch .gr { flex-direction: column; } .ch svg.ln { flex: none; width: 100%; } .kd, .tb { padding-inline: 14px; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="side" role="navigation" aria-label="Menu"></div>
+  <div class="sheet"><main class="main">
+    <div class="hd"><div><h1>Analitik</h1><p id="when" role="status"></p></div></div>
+    <div class="err" id="err" role="alert" hidden></div>
+    <div id="isi"></div>
+  </main></div>
+</div>
+<script src="/gaya.js"></script>
+<script>
+const { esc, nf, PF, pi, img, key, ymd, plus, tgl, store } = Gaya, isi = document.getElementById("isi"), PL = ["youtube", "instagram", "tiktok"], $ = (id) => document.getElementById(id);
+let D = null, C = [], met = "followers", all = false, by = store.get("ngh-analitik") || "tot", now = 0;
+const L = (a) => D.state.latest[key(a)] || {}, sum = (l) => { const v = l.filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; }, add = (l) => l.reduce((a, b) => a + (b || 0), 0);
+const d1 = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), n = (v) => v == null ? '<span class="z">–</span>' : nf.format(Math.round(v)), umur = (h) => h < 1 ? "baru tayang" : h < 48 ? `${Math.round(h)} jam` : `${Math.round(h / 24)} hari`;
+function sejak(accs, f) {
+  const { v, di } = Gaya.selisih(D, accs, f); if (v == null) return '<span class="sj">pembanding mulai besok</span>';
+  return `<span class="sj">${v ? `<b class="${v < 0 ? "down" : "up"}">${v < 0 ? "−" : "+"}${nf.format(Math.abs(v))}</b>sejak kemarin${di ? " di " + di : ""}` : "sama dengan kemarin"}</span>`;
+}
+const pid = (u) => (u || "").match(/(?:v=|shorts\/|reel\/|\/p\/|video\/|youtu\.be\/)([\w-]+)/)?.[1];
+// Satu baris per video. to = kiriman per platform: angka publik terbaru, ditambah angka Buffer (num, sehari sekali)
+function videos() {
+  const V = [];
+  for (const c of C) { const P = new Map(c.accs.filter((a) => PL.includes(a.platform)).flatMap((a) => (L(a).list || []).map((x) => [x.id, { ...x, p: a.platform }])));
+    const put = (name, im, id, ps, len, cells = {}) => { for (const x of ps) x.h = Math.max(0, (now - Date.parse(x.at)) / 36e5); const to = Object.fromEntries(ps.map((x) => [x.p, x])), g = ps.filter((x) => x.likes != null && x.views), ig = to.instagram?.num?.reach ? to.instagram.num : undefined;
+      V.push({ c, name, img: im, id, cells, ps, to, h: Math.max(...ps.map((x) => x.h)), tot: add(ps.map((x) => x.views)), suka: add(g.map((x) => x.views)) >= 200 ? add(g.map((x) => x.likes)) / add(g.map((x) => x.views)) * 1000 : null, ig, lihat: ig && len ? ig.watch / len : null, bagi: ig ? ig.shares : null, simpan: ig ? ig.saves : null }); };
+    for (const r of D.jadwal?.channels[c.m]?.rows || []) { const ps = Object.values(r.to).map((t) => { const i = pid(t.url), x = P.get(i); if (!x) return; P.delete(i); return { ...x, at: t.at || x.at, num: t.num, likes: x.likes ?? t.num?.likes ?? null }; }).filter(Boolean); if (ps.length) put(r.name || r.title, r.img, r.id, ps, r.len?.s, r.to); }
+    for (const x of P.values()) put(x.text.split("\n")[0].replace(/^POV: /, "") || "Tanpa judul", x.img, x.id, [x]); }
+  return V;
+}
+const batang = (rows, f, gap) => { const mx = Math.max(1, ...rows.map((r) => r.v)); return rows.map((r) => `<div class="br"${gap ? ` style="--gp:${gap}px"` : ""}><div class="nm">${r.pic || ""}<span>${esc(r.nm)}${r.sub ? `<small>${r.sub}</small>` : ""}</span></div><div class="bt"><i style="--w:${r.v / mx * 100}"></i><b>${f(r.v)}</b></div></div>`).join(""); };
+const muka = (c) => c.av ? `<img src="${esc(img(c.av))}" alt="">` : "";
+
+function perChannel() {      // satu channel dipilih: batangnya jadi per platform
+  const one = C.length === 1, rows = one ? C[0].accs.filter((a) => L(a)[met] != null).map((a) => ({ nm: PF[a.platform][0], pic: pi(a.platform), v: L(a)[met] })) : C.map((c) => ({ nm: c.m, pic: muka(c), v: add(c.accs.map((a) => L(a)[met])) }));
+  document.getElementById("pc").innerHTML = batang(rows.sort((a, b) => b.v - a.v), (v) => n(v), 8);
+}
+function garis(c) {
+  const last = {}, P = [], need = c.accs.filter((a) => L(a).followers != null).map(key); for (const d of Object.keys(D.state.days).sort()) { for (const a of c.accs) { const v = D.state.days[d][key(a)]?.followers; if (v != null) last[key(a)] = v; } if (need.every((k) => k in last)) P.push([d, add(Object.values(last))]); }
+  if (P.length < 2) return ""; const T = P.map((p) => Date.parse(p[0])), mx = Math.max(1, ...P.map((p) => p[1])), x = (i) => 4 + (T[i] - T[0]) / (T.at(-1) - T[0]) * 252, y = (v) => 76 - v / mx * 70, pt = P.map((p, i) => [x(i), y(p[1])]), ln = pt.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join(""), hari = (d) => d === ymd(new Date()) ? "Hari ini" : tgl(d + "T12:00:00", { day: "numeric", month: "short" }), id = "g" + c.cls;
+  return `<svg class="ln" viewBox="0 0 260 100" role="img" aria-label="Pengikut ${esc(c.m)}: ${P.map((p) => `${hari(p[0])} ${nf.format(p[1])}`).join(", ")}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--ak)" stop-opacity=".7"/><stop offset="1" stop-color="var(--ak)" stop-opacity="0"/></linearGradient></defs><path d="${ln}L${pt.at(-1)[0]} 76L${pt[0][0]} 76Z" fill="url(#${id})"/><path d="${ln}" fill="none" stroke="var(--ak-line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${(pt.length > 9 ? pt.slice(-1) : pt).map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="#fff" stroke="var(--ak-line)" stroke-width="2"/>`).join("")}<text x="2" y="96">${hari(P[0][0])}</text><text x="258" y="96" text-anchor="end">${hari(P.at(-1)[0])}</text></svg>`;
+}
+function statistik(c, V, awal = []) {
+  const W = V.filter((v) => v.c === c), I = W.filter((v) => v.lihat != null), r = add(I.map((v) => v.ig.reach)), S = [...awal, ["Ditonton di IG", r ? Math.round(add(I.map((v) => v.lihat * v.ig.reach)) / r * 100) + "%" : n(null)], ["Dibagikan di IG", n(sum(W.map((v) => v.bagi)))], ["Disimpan di IG", n(sum(W.map((v) => v.simpan)))]];
+  return `<dl class="st" style="grid-template-columns:repeat(${S.length}, 1fr)">${S.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+}
+function kartu(c, V) {
+  return `<section class="box ch"><h2>${muka(c)}${esc(c.m)}</h2><div class="gr"><div><span class="sj">Pengikut</span><strong class="big">${n(sum(c.accs.map((a) => L(a).followers)))}</strong>${sejak(c.accs, "followers")}</div>${garis(c)}</div>${statistik(c, V, [["Views", n(sum(c.accs.map((a) => L(a).views)))]])}</section>`;
+}
+function tabel(V) {
+  const ada = PL.filter((p) => add(V.map((v) => v.to[p]?.views)) >= 1000), K = [["tot", "Views"], ...ada.map((p) => [p, PF[p][0], p]), ["suka", "Suka per 1.000"], ["lihat", "Ditonton", "instagram"], ["bagi", "Dibagikan", "instagram"], ["simpan", "Disimpan", "instagram"]], val = (v, k) => PL.includes(k) ? v.to[k]?.views ?? null : v[k];
+  if (!K.some((k) => k[0] === by)) by = "tot"; const best = Object.fromEntries(["suka", "lihat", "bagi", "simpan"].map((k) => { const x = V.map((v) => v[k]).filter((q) => q != null); return [k, x.length > 1 ? Math.max(...x) : null]; }));
+  const S = [...V].sort((a, b) => (val(b, by) ?? -1) - (val(a, by) ?? -1) || b.tot - a.tot), f = { suka: (v) => d1.format(v), lihat: (v) => Math.round(v * 100) + "%", bagi: n, simpan: n };
+  const sel = (v, k) => { const q = val(v, k); const c = PL.includes(k) && v.cells[k]; if (q == null && c?.state === "gagal") return `<span class="gg" data-tip="${esc(esc(Gaya.alasan(c.msg)))}">gagal tayang</span>`; if (q == null && c?.state === "jadwal") return `<span class="m0">jadwal ${tgl(c.at, { day: "numeric", month: "short" })}</span>`; if (q == null) return ["lihat", "bagi", "simpan"].includes(k) && v.to.instagram ? '<span class="m0" data-tip="Buffer mengirim angkanya sekali sehari">menyusul</span>' : `<span class="z" data-tip="Tidak ada di ${PL.includes(k) ? PF[k][0] : "Instagram"}">–</span>`; if (k === "tot") return `<strong>${n(q)}</strong>`; if (PL.includes(k)) { const o = ada.filter((p) => p !== k && v.to[p]?.views != null); return o.length && o.every((p) => q > v.to[p].views) ? `<strong>${n(q)}</strong>` : `<span style="color:var(--mute)">${n(q)}</span>`; }
+    const t = f[k](q); return (k === "lihat" ? `<span class="m">${Math.round(v.ig.watch)} dtk</span>` : "") + (q && q === best[k] ? `<span class="mx">${t}</span>` : t); };
+  return `<table><thead><tr><th>Per video</th>${K.map(([k, l, p]) => `<th${k === by ? ' aria-sort="descending"' : ""}><button data-by="${k}">${p ? pi(p, true) : ""}${l}</button></th>`).join("")}</tr></thead><tbody>${(all ? S : S.slice(0, 12)).map((v) => `<tr data-id="${esc(v.id)}"><td><span class="vd">${v.img ? `<img src="${esc(img(v.img))}" alt="" loading="lazy">` : "<i></i>"}<span><a href="/video#${encodeURIComponent(v.id)}">${esc(v.name)}</a><small>${umur(v.h)}</small></span></span></td>${K.map(([k]) => `<td>${sel(v, k)}</td>`).join("")}</tr>`).join("")}</tbody></table>${S.length > 12 ? `<button class="btn more" data-all>${all ? "Tampilkan 12 saja" : `Tampilkan ${S.length - 12} video lain`}</button>` : ""}`;
+}
+function platform(V) {
+  const R = PL.map((p) => { const X = V.map((v) => v.to[p]).filter(Boolean); if (!X.length) return; const w = add(X.map((x) => x.views)), g = X.filter((x) => x.likes != null && x.views), fo = sum(C.flatMap((c) => c.accs).filter((a) => a.platform === p).map((a) => L(a).followers)); return { p, v: [X.length, w / X.length, w >= 1000 && g.length ? add(g.map((x) => x.likes)) / add(g.map((x) => x.views)) * 1000 : null, w >= 1000 && fo != null ? fo / w * 10000 : null] }; }).filter(Boolean), f = [n, n, (v) => d1.format(v), (v) => d1.format(v)];
+  return `<table class="pt"><thead><tr><th></th><th>Video</th><th>Views per video</th><th>Suka per 1.000</th><th>Pengikut per 10.000</th></tr></thead><tbody>${R.map((r) => `<tr><td><span>${pi(r.p)}${PF[r.p][0]}</span></td>${r.v.map((q, i) => { if (q == null) return `<td>${n(null)}</td>`; const top = i && q > 0 && R.every((o) => o === r || !(o.v[i] >= q)) && R.filter((o) => o.v[i] != null).length > 1; return `<td>${top ? `<span class="mx">${f[i](q)}</span>` : f[i](q)}</td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
+}
+// Syarat program partner YouTube, dibaca 24 Des 2026 dari support.google.com/youtube/answer/13429240, 72851 dan 12843009. Views yang dihitung YouTube bisa lebih kecil: angka resminya ada di Studio, tab Penghasilan.
+function monet(V) {
+  const X = C.map((c) => ({ c, a: c.accs.find((a) => a.platform === "youtube") })).filter((q) => q.a && L(q.a).followers != null).sort((p, q) => L(q.a).followers - L(p.a).followers)[0]; if (!X) return "";
+  const subs = L(X.a).followers, vw = add(V.filter((v) => v.c === X.c && v.to.youtube && v.to.youtube.h <= 90 * 24).map((v) => v.to.youtube.views)), baru = now >= Date.parse("2027-02-01T00:00:00+08:00"), jt = (v) => v >= 1e6 ? v / 1e6 + " juta" : nf.format(v), br = (l, v, m) => `<div>${l}<i style="--w:${Math.min(100, v / m * 100)}"></i><b>${nf.format(v)} dari ${jt(m)}</b></div>`;
+  return `<section class="box kd"><div class="hh"><h2>${pi("youtube")}Monetisasi ${esc(X.c.m)}</h2></div><div class="mo"><header>Dukungan penonton</header>${br("Subscriber", subs, 500)}${br("Views 90 hari", vw, 3e6)}</div><div class="mo"><header>Bagi hasil iklan${baru ? "" : "<span>views jadi 20 juta mulai 1 Februari</span>"}</header>${br("Subscriber", subs, 1000)}${br("Views 90 hari", vw, baru ? 2e7 : 1e7)}</div></section>`;
+}
+// Biaya bikin tiap video, juga yang belum tayang, lalu jumlahnya (tools/biaya.py)
+const API = "Harga resmi API untuk token sebanyak ini. Kalau pakai langganan, ini bukan tagihan.", KIRA = "Perkiraan: sebagian direkam di akun ElevenLabs lama yang riwayatnya tidak bisa dibuka lagi"; let allBy = false;
+function biayaBox() {
+  const B = D.biaya || {}, R = C.flatMap((c) => (D.jadwal?.channels[c.m]?.rows || []).filter((r) => B[r.id]).map((r) => ({ id: r.id, img: r.img, name: (r.name || r.title).replace(/^POV: /, ""), c, b: Gaya.biaya([B[r.id]]), raw: B[r.id] }))).sort((a, b) => b.b.usd - a.b.usd); if (!R.length) return "";
+  const u = C.map((c) => B[c.m === "Resmi Ngawur" ? "umum-m" : "umum-p"]).filter(Boolean), U = Gaya.biaya(u), T = Gaya.biaya([...R.map((r) => r.raw), ...u]), V = Gaya.biaya(R.map((r) => r.raw)), naik = new Set(draw.V.map((v) => v.id)), k = (b, f) => `<td>${b.kira && (f === "suara" || f === "credit") ? `<span data-tip="${KIRA}">± ${n(b[f])}</span>` : b[f] ? n(b[f]) : '<span class="z">0</span>'}</td>`;
+  const sel = (b, tot) => `<td>${Gaya.ringkas(b.token)}</td><td><strong>${Gaya.dolar(b.usd)}</strong></td>${["suara", "musik", "efek", "credit"].map((f) => k(tot ? { ...b, kira: 0 } : b, f)).join("")}`;
+  return `<div class="hh"><h2>Biaya bikin</h2><span>rata-rata ${Gaya.dolar(V.usd / R.length)} dan ${n(V.credit / R.length)} credit per video</span></div>
+    <div class="by"><div><span class="sj">Token Claude</span><strong class="big">${Gaya.ringkas(T.token)}</strong><span class="sj">${Gaya.ringkas(T.tulis)} ditulis, sisanya dibaca</span></div><div data-tip="${API}"><span class="sj">Setara harga API</span><strong class="big">${Gaya.dolar(T.usd)}</strong><span class="sj">bukan tagihan langganan</span></div><div><span class="sj">Credit ElevenLabs</span><strong class="big">${n(T.credit)}</strong><span class="sj">${n(T.suara)} suara, ${n(T.musik)} musik, ${n(T.efek)} efek</span></div></div>
+    <div class="tb"><table><thead><tr><th>${R.length} video</th><th>Token</th><th data-tip="${API}">Setara API</th><th>Suara</th><th>Musik</th><th>Efek</th><th>Total credit</th></tr></thead><tbody>${(allBy ? R : R.slice(0, 8)).map((r) => `<tr><td><span class="vd">${r.img ? `<img src="${esc(img(r.img))}" alt="" loading="lazy">` : "<i></i>"}<span>${naik.has(r.id) ? `<a href="/video#${encodeURIComponent(r.id)}">${esc(r.name)}</a>` : esc(r.name)}<small>${naik.has(r.id) ? esc(r.c.m) : "belum tayang"}</small></span></span></td>${sel(r.b)}</tr>`).join("")}</tbody><tfoot>${U.token ? `<tr><td>Dashboard, alat dan riset</td>${sel(U)}</tr>` : ""}<tr class="jml"><td>Total semua</td>${sel(T, 1)}</tr></tfoot></table></div>${R.length > 8 ? `<button class="btn more" data-allby>${allBy ? "Tampilkan 8 saja" : `Tampilkan ${R.length - 8} video lain`}</button>` : ""}`;
+}
+function draw(d, c) {
+  D = d; C = c; now = Date.parse(D.state.at) || Date.now(); const accs = C.flatMap((x) => x.accs), V = videos(), pos = add(V.map((v) => v.ps.length)), T = add(V.map((v) => v.tot)), t3 = add(V.map((v) => v.tot).sort((a, b) => b - a).slice(0, 3));
+  const cepat = V.flatMap((v) => v.ps.filter((x) => x.views && x.h >= 1).map((x) => ({ nm: v.name, pic: pi(x.p, true), v: x.views / x.h }))).sort((a, b) => b.v - a.v).slice(0, 5), menit = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} menit` : `${Math.floor(m / 60)} jam${m % 60 ? ` ${m % 60} menit` : ""}`; };
+  const kerja = V.filter((v) => v.id && D.kerja?.[v.id] >= 60 && v.tot).map((v) => ({ nm: v.name, sub: menit(D.kerja[v.id]), v: v.tot / (D.kerja[v.id] / 60) })).sort((a, b) => b.v - a.v).slice(0, 5);
+  isi.innerHTML = `<section class="box tot"><div><div class="duo2">${[["Pengikut", "followers"], ["Views", "views"]].map(([l, f]) => `<div><span class="sj">${l}</span><strong class="big">${n(sum(accs.map((a) => L(a)[f])))}</strong>${sejak(accs, f)}</div>`).join("")}</div>${C.length === 1 ? statistik(C[0], V) : ""}${V.length > 3 && T ? `<p class="sj ft">${pos} kiriman dari ${V.length} video, 3 di antaranya bawa ${Math.round(t3 / T * 100)}% views</p>` : ""}</div>
+    <div><div class="hh"><h2>${C.length === 1 ? "Per platform" : "Per channel"}</h2><div class="seg" id="met" role="group" aria-label="Angka di batang">${[["followers", "Pengikut"], ["views", "Views"]].map(([k, l]) => `<button data-met="${k}" data-l="${l}" aria-pressed="${k === met}">${l}</button>`).join("")}</div></div><div id="pc"></div></div></section>
+    ${C.length > 1 ? `<div class="two">${C.map((x) => kartu(x, V)).join("")}</div>` : ""}${V.length ? `<section class="box tb" id="tb">${tabel(V)}</section>
+    <div class="two">${cepat.length ? `<section class="box kd"><div class="hh"><h2>Paling cepat naik</h2><span>views per jam</span></div>${batang(cepat, n)}</section>` : ""}<section class="box kd"><div class="hh" style="margin-bottom:4px"><h2>Per platform</h2></div><div class="tb">${platform(V)}</div></section></div>
+    <div class="two">${monet(V)}${kerja.length ? `<section class="box kd"><div class="hh"><h2>Hasil dari waktu bikin</h2><span>views per menit kerja</span></div>${batang(kerja, n, 3)}</section>` : ""}</div>` : '<div class="box empty">Belum ada video yang tayang.</div>'}<section class="box kd" id="by"></section>`;
+  perChannel(); Gaya.seg($("met")); draw.V = V; $("by").innerHTML = biayaBox(); $("by").hidden = !$("by").innerHTML;
+}
+isi.addEventListener("click", (e) => {
+  const t = e.target.closest("#tb tr[data-id]"); if (t && !e.target.closest("a")) { location.href = "/video#" + encodeURIComponent(t.dataset.id); return; }
+  const m = e.target.closest("[data-met]"), b = e.target.closest("[data-by]"), a = e.target.closest("[data-all]"), tb = document.getElementById("tb");
+  if (m) { met = m.dataset.met; for (const x of m.parentElement.querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === m)); perChannel(); }
+  if (b) { by = b.dataset.by; store.set("ngh-analitik", by); tb.innerHTML = tabel(draw.V); tb.querySelector(`[data-by="${by}"]`).focus(); }
+  if (e.target.closest("[data-allby]")) { allBy = !allBy; $("by").innerHTML = biayaBox(); $("by").querySelector("[data-allby]")?.focus(); }
+  if (a) { all = !all; tb.innerHTML = tabel(draw.V); tb.querySelector("[data-all]")?.focus(); }
+});
+Gaya.app("Analitik", draw);
+</script>
+</body>
+</html>

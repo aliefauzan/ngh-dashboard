@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="__TOKEN__">
+<title>Home · ngh-vid</title>
+<link rel="stylesheet" href="/gaya.css">
+<style>
+  .kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .kpi .box { display: block; padding: 16px 18px; text-decoration: none; }
+  .kpi span { display: block; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--ink2); }
+  .kpi strong { display: block; margin: 6px 0; color: var(--ink); font-size: 30px; font-weight: 600; line-height: 36px; letter-spacing: -.026em; font-variant-numeric: tabular-nums; }
+  .kpi small { display: block; color: var(--mute); font-size: 13px; line-height: 18px; } .kpi b { margin-right: 7px; font-weight: 600; }
+  a.box.cahaya:hover { border-color: var(--line-strong); background-color: var(--soft); }
+
+  .duo-row { display: grid; grid-template-columns: minmax(0, 540fr) minmax(0, 596fr); gap: 14px; margin-bottom: 36px; }
+  h2 { margin: 0; color: var(--ink); font-size: 15px; font-weight: 600; line-height: 20px; letter-spacing: -.006em; }
+  .ch { display: flex; flex-direction: column; min-height: 320px; padding: 14px 14px 12px 18px; } .ch header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #chart { position: relative; flex: 1; min-height: 250px; margin-top: 10px; } #chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #chart text { fill: var(--mute); font: 12px var(--sans); font-variant-numeric: tabular-nums; } #chart text.v { fill: var(--ink); font-size: 13px; font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+  .tip { position: absolute; top: 0; z-index: 2; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 4px 14px rgb(28 26 25 / .1); color: var(--mute); font-size: 12px; white-space: nowrap; pointer-events: none; }
+  .tip div { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 13px; } .tip i { width: 8px; height: 8px; border-radius: 3px; background: var(--c); } .tip b { margin-left: auto; padding-left: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .acc { height: 356px; padding: 0 8px 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; } .acc table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .acc th, .acc td { padding: 0 0 0 12px; text-align: right; white-space: nowrap; } .acc th { position: sticky; top: 0; z-index: 1; height: 46px; background: var(--bg); color: var(--mute); font-size: 13px; font-weight: 400; } .acc td { height: 39px; color: var(--ink); font-size: 14px; }
+  .acc :is(th, td):first-child { padding-left: 10px; text-align: left; } .acc :is(th, td):last-child { padding-right: 10px; } .acc th:first-child { color: var(--ink); font-size: 15px; font-weight: 600; }
+  .acc .g td { height: 48px; font-weight: 600; } .acc .g { cursor: pointer; } .acc .g button { display: inline-flex; vertical-align: middle; align-items: center; gap: 8px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; } .acc .g button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; } .acc .g svg.i { color: var(--mute); transition: transform var(--mid) var(--ease); } .acc .g.open svg.i { transform: rotate(90deg); } .acc .g.open b { display: none; } @media (prefers-reduced-motion: reduce) { .acc .g svg.i { transition: none; } } .acc td > span { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; } .acc .g img { width: 24px; height: 24px; border-radius: 50%; } .acc tr[data-href] { cursor: pointer; } .acc tr[data-href] td:first-child { padding-left: 42px; }
+  .acc .z { color: var(--dim); } .acc td b { margin-right: 8px; font-size: 13px; font-weight: 600; } .acc a { text-decoration: none; color: inherit; }
+
+  .sh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 18px; } .sh h2 { font-size: 18px; line-height: 24px; letter-spacing: -.012em; }
+  .vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 22px 18px; }
+  .vid { min-width: 0; } .vid .cov { display: block; aspect-ratio: 177 / 226; overflow: hidden; border-radius: 12px; background: var(--sunk); } .vid .cov img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; transition: transform var(--slow) var(--ease); } .vid .cov:hover img { transform: scale(1.02); }
+  .vid { color: inherit; text-decoration: none; } .vid h3 { margin: 10px 0 1px; overflow: hidden; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; } .vid:hover h3 { text-decoration: underline; }
+  .vid p { margin: 0; color: var(--mute); font-size: 12px; line-height: 18px; } .vid p + p { margin-top: 3px; } .vid p b { color: var(--ink); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; } .vid .cap { margin-left: 4px; }
+  @media (max-width: 1080px) { .kpi { grid-template-columns: 1fr 1fr; } .duo-row { grid-template-columns: minmax(0, 1fr); } .acc { height: auto; max-height: 420px; } }
+  @media (max-width: 560px) { .vids { grid-template-columns: 1fr 1fr; gap: 18px 12px; } .kpi strong { font-size: 24px; } .kpi .box { padding: 12px 14px; } .kpi { gap: 10px; } .acc th, .acc td { padding-left: 6px; font-size: 13px; } .ch header { flex-wrap: wrap; } .seg button { padding: 0 11px; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="side" role="navigation" aria-label="Menu"></div>
+  <div class="sheet"><main class="main">
+    <div class="hd"><div><h1 id="ttl">Home</h1><p id="when" role="status"></p></div><button class="btn main" id="go">Ambil data baru</button></div>
+    <div class="err" id="err" role="alert" hidden></div>
+    <div class="kpi" id="kpi"></div>
+    <div class="duo-row">
+      <section class="box ch"><header><h2>Per hari</h2><div class="seg" id="met" role="group" aria-label="Angka di grafik"></div></header><div id="chart"></div></section>
+      <section class="box acc" id="acc"></section>
+    </div>
+    <div class="sh"><h2>Terakhir tayang</h2><a class="btn" href="/analitik">Semua video</a></div>
+    <div class="vids" id="vids"></div>
+  </main></div>
+</div>
+<script src="/gaya.js"></script>
+<script>
+const { esc, nf, PF, pi, img, key, ymd, plus, tgl, store } = Gaya, $ = (id) => document.getElementById(id), TOKEN = document.querySelector("meta[name=token]").content;
+const n = (v) => v == null ? '<span class="z">–</span>' : v === 0 ? '<span class="z">0</span>' : nf.format(v), sum = (l) => { const v = l.filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
+const signed = (v) => `<b class="${v < 0 ? "down" : "up"}">${v < 0 ? "−" : "+"}${nf.format(Math.abs(v))}</b>`;
+const METRIC = { followers: "Pengikut", views: "Views", likes: "Likes" };
+let D = null, C = [], met = "followers";
+
+const L = (a) => D.state.latest[key(a)] || {};
+// Views dan likes dijumlah dari postingan yang tersimpan. Kalau daftarnya tidak lengkap, selisih antarhari tidak berarti: jangan ditampilkan.
+const whole = (a, f) => f === "followers" || L(a).full || (f === "likes" && a.platform === "tiktok");
+function delta(a, f) { const v = D.state.days[ymd(plus(new Date(), -1))]?.[key(a)]?.[f]; return v == null || L(a)[f] == null || !whole(a, f) ? null : L(a)[f] - v; }
+const agg = (accs, f) => sum(accs.map((a) => L(a)[f]));
+// Selisih gabungan dari akun yang kemarin sudah dicatat. Kalau salah satunya belum punya angka ini kemarin, selisihnya tidak ditampilkan.
+const aggD = (all, f) => { const accs = all.filter((a) => D.state.days[ymd(plus(new Date(), -1))]?.[key(a)]); return accs.some((a) => L(a)[f] != null && delta(a, f) == null) ? null : sum(accs.map((a) => delta(a, f))); };
+
+// Channel yang dibuka di daftar akun; diingat browser. Kalau cuma satu channel yang tampil, langsung terbuka.
+const buka = new Set((() => { try { const x = JSON.parse(store.get("ngh-buka")); return Array.isArray(x) ? x : []; } catch { return []; } })());
+function lipat(r) {
+  const on = r.classList.toggle("open"), t = r.parentElement.nextElementSibling; t.hidden = !on; r.querySelector("button").setAttribute("aria-expanded", String(on)); buka[on ? "add" : "delete"](r.dataset.g); store.set("ngh-buka", JSON.stringify([...buka]));
+  if (!on) return; if (!matchMedia("(prefers-reduced-motion: reduce)").matches) [...t.rows].forEach((x, i) => x.animate([{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }], { duration: 160, delay: i * 25, fill: "backwards", easing: "ease-out" }));
+  const box = $("acc"), over = t.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom + 8, room = r.getBoundingClientRect().top - box.getBoundingClientRect().top - 46; if (over > 0) box.scrollBy({ top: Math.min(over, room), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+function draw(d, c, sel) {
+  D = d; C = c; const accs = C.flatMap((x) => x.accs); $("ttl").textContent = sel || "Home"; document.title = (sel || "Home") + " · ngh-vid";
+  $("go").disabled = D.running; $("go").textContent = D.running ? "Mengambil…" : "Ambil data baru";
+  const due = C.flatMap((x) => D.jadwal?.channels[x.m]?.rows || []).flatMap((r) => Object.values(r.to)).filter((x) => x.state === "jadwal").map((x) => Date.parse(x.at));
+  if (!$("kpi").children.length) $("kpi").innerHTML = Object.values(METRIC).map((l) => `<div class="box cahaya"><span>${l}</span><strong></strong><small></small></div>`).join("") + '<a class="box cahaya" href="/jadwal"><span>Kiriman terjadwal</span><strong></strong><small></small></a>';
+  const K = [...$("kpi").children], put = (el, v, t) => { Gaya.roll(el.children[1], v); el.children[2].innerHTML = t; };
+  Object.keys(METRIC).forEach((f, i) => { const s = f === "views" ? Gaya.selisih(D, accs, f) : null, x = s ? s.v : aggD(accs, f); put(K[i], agg(accs, f), x == null ? "belum ada catatan kemarin" : x ? signed(x) + "sejak kemarin" + (s?.di ? " di " + s.di : "") : "sama dengan kemarin"); });
+  put(K[3], due.length, due.length ? "sampai " + tgl(Math.max(...due), { day: "numeric", month: "long" }) : "tidak ada yang terjadwal");
+  $("acc").innerHTML = `<table><thead><tr><th>Akun</th><th>Pengikut</th><th>Views</th><th>Likes</th></tr></thead>${C.map((x, i) => { const on = C.length === 1 || buka.has(x.m), q = aggD(x.accs, "followers"); return `<tbody><tr class="g${on ? " open" : ""}" data-g="${esc(x.m)}"><td><button aria-expanded="${on}" aria-controls="g${i}">${x.av ? `<img src="${esc(img(x.av))}" alt="">` : ""}${esc(x.m)}${Gaya.ic("right")}</button></td><td>${q ? signed(q) : ""}${n(agg(x.accs, "followers"))}</td><td>${n(agg(x.accs, "views"))}</td><td>${n(agg(x.accs, "likes"))}</td></tr></tbody><tbody id="g${i}"${on ? "" : " hidden"}>` +
+    [...x.accs].sort((a, b) => (L(b).views ?? -1) - (L(a).views ?? -1) || (L(b).followers ?? -1) - (L(a).followers ?? -1)).map((a) => { const u = PF[a.platform][3](a.handle), q = delta(a, "followers"); return `<tr data-href="${esc(u)}"><td><span>${pi(a.platform)}<a href="${esc(u)}" target="_blank" rel="noreferrer">${PF[a.platform][0]}</a></span></td><td${L(a).note ? ` data-tip="${esc(esc(L(a).note))}"` : ""}>${q ? signed(q) : ""}${n(L(a).followers)}</td><td>${n(L(a).views)}</td><td>${n(L(a).likes)}</td></tr>`; }).join("") + "</tbody>"; }).join("")}</table>`;
+  chart(); videos();
+}
+
+// Enam video terakhir; kliknya ke halaman video itu
+function videos() {
+  const V = Gaya.videos(D, C), cut = [...V].sort((a, b) => b.at - a.at).slice(0, 6);
+  $("vids").innerHTML = cut.length ? cut.map((v) => { return `<a class="vid" href="/video#${encodeURIComponent(v.id)}"><span class="cov">${v.img ? `<img src="${esc(img(v.img))}" alt="" loading="lazy">` : ""}</span><h3>${esc(v.name)}</h3><p>${C.length > 1 ? esc(v.c.m) + ", " : ""}${Gaya.umur(v.h)}</p><p><b>${nf.format(v.tot)}</b> views ${Gaya.cap(V, v)}</p></a>`; }).join("") : '<div class="empty" style="grid-column:1/-1">Belum ada video yang tayang.</div>';
+}
+
+// Satu garis per channel. Akun yang tidak terbaca di satu hari memakai angka terakhirnya, supaya garisnya tidak jatuh palsu.
+// Garis mulai di hari pertama semua akun yang punya angka ini sudah tercatat, supaya akun yang baru masuk tidak terlihat seperti lonjakan.
+function series(accs) {
+  const last = {}, out = [], need = accs.filter((a) => L(a)[met] != null).map(key);
+  for (const day of Object.keys(D.state.days).sort()) {
+    for (const a of accs) { const v = D.state.days[day][key(a)]?.[met]; if (v != null) last[key(a)] = v; }
+    const v = Object.values(last); if (v.length && need.every((k) => k in last)) out.push([day, v.reduce((x, y) => x + y, 0)]);
+  }
+  return out;
+}
+const nice = (v) => { const p = 10 ** Math.floor(Math.log10(v)); return [1, 2, 2.5, 5, 10].map((k) => k * p).find((k) => k >= v - 1e-9); };
+const short = (v) => v >= 1e6 ? nf.format(+(v / 1e6).toFixed(1)) + " jt" : v >= 1e4 ? nf.format(+(v / 1e3).toFixed(1)) + " rb" : nf.format(v);
+function chart() {
+  const S = C.map((c) => ({ ...c, p: series(c.accs) })).filter((s) => s.p.length), box = $("chart");
+  if (!S.some((s) => s.p.length > 1)) { box.innerHTML = '<div class="empty" style="position:absolute;inset:0">Grafiknya muncul setelah ada catatan dari dua hari.</div>'; return; }
+  const W = box.clientWidth, H = box.clientHeight, days = [...new Set(S.flatMap((s) => s.p.map((q) => q[0])))].sort(), T = days.map((d) => Date.parse(d + "T12:00:00")), hi = Math.max(1, ...S.flatMap((s) => s.p.map((q) => q[1])));
+  const step = Math.max(1, nice(hi / 2.4)), top = Math.max(hi * 1.1, step * Math.floor(hi / step)), l = 44, r = 26, t = 26, b = 30;
+  const x = (d) => l + 16 + (Date.parse(d + "T12:00:00") - T[0]) / (T.at(-1) - T[0]) * (W - l - r - 16), y = (v) => t + (1 - v / top) * (H - t - b), hari = (d) => d === ymd(new Date()) ? "Hari ini" : tgl(d + "T12:00:00", { day: "numeric", month: "short" });
+  let g = ""; for (let v = 0; v <= top; v += step) g += `<line x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l - 10}" y="${y(v) + 4}" text-anchor="end">${short(v)}</text>`;
+  const every = Math.ceil(days.length / Math.max(2, Math.floor(W / 90))); days.forEach((d, i) => { if ((days.length - 1 - i) % every === 0) g += `<text x="${x(d)}" y="${H - 6}" text-anchor="middle">${hari(d)}</text>`; });
+  S.forEach((s, i) => { const P = s.p.map((q) => [x(q[0]), y(q[1])]), line = P.map((q, j) => `${j ? "L" : "M"}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("");
+    g += `<g class="${s.cls}">${P.length > 1 ? `<defs><linearGradient id="gr${i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--c)" stop-opacity=".22"/><stop offset=".45" stop-color="#ff7f9e" stop-opacity=".13"/><stop offset="1" stop-color="#5b74ff" stop-opacity="0"/></linearGradient><linearGradient id="gl${i}" gradientUnits="userSpaceOnUse" x1="${P[0][0]}" x2="${P.at(-1)[0]}" y1="0" y2="0"><stop stop-color="#5b74ff"/><stop offset=".3" stop-color="#a06bf5"/><stop offset=".62" stop-color="color-mix(in oklab, var(--c) 75%, #ff7f9e)"/><stop offset=".95" stop-color="var(--c)"/></linearGradient></defs><path d="${line}L${P.at(-1)[0]} ${y(0)}L${P[0][0]} ${y(0)}Z" fill="url(#gr${i})"/><path d="${line}" fill="none" stroke="url(#gl${i})" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` : ""}${(P.length > 9 ? P.slice(-1) : P).map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="#fff" stroke="var(--c)" stroke-width="3"/>`).join("")}</g>`; });
+  // Angka: ujung garis selalu dengan nama; titik lain hanya kalau sedikit dan garisnya satu-satunya yang sampai di situ
+  const ends = S.map((s) => ({ s, y: y(s.p.at(-1)[1]) - 12 })).sort((p, q) => q.y - p.y); ends.forEach((e, i) => { if (i && ends[i - 1].y - e.y < 18) e.y = ends[i - 1].y - 18; });
+  g += ends.map((e) => `<text class="v" x="${x(e.s.p.at(-1)[0]) - (e.s.p.length > 1 ? 10 : 0)}" y="${e.y + (e.s.p.length > 1 ? 8 : 0)}" text-anchor="end">${esc(e.s.m)} ${nf.format(e.s.p.at(-1)[1])}</text>`).join("");
+  if (days.length < 7) for (const s of S) s.p.slice(0, -1).forEach((q) => { if (S.every((o) => o === s || !o.p.some((z) => z[0] === q[0]))) g += `<text class="v" x="${x(q[0])}" y="${y(q[1]) - 13}" text-anchor="middle">${nf.format(q[1])}</text>`; });
+  box.innerHTML = `<svg role="img" aria-label="${METRIC[met]} per channel: ${esc(S.map((s) => `${s.m} ${nf.format(s.p.at(-1)[1])}`).join(", "))}">${g}<line id="cx" y1="${t}" y2="${H - b}" stroke="var(--ink)" stroke-opacity=".3" stroke-dasharray="4 4" visibility="hidden"/></svg><div class="tip" hidden></div>`;
+  const svg = box.firstChild, tip = box.lastChild, cx = box.querySelector("#cx");
+  svg.onpointermove = (e) => {
+    const px = e.clientX - box.getBoundingClientRect().left, d = days.reduce((p, q) => Math.abs(x(q) - px) < Math.abs(x(p) - px) ? q : p), at = x(d);
+    cx.setAttribute("x1", at); cx.setAttribute("x2", at); cx.setAttribute("visibility", "visible"); tip.hidden = false;
+    tip.innerHTML = hari(d) + S.map((s) => { const q = s.p.find((z) => z[0] === d); return q ? `<div class="${s.cls}"><i></i>${esc(s.m)}<b>${nf.format(q[1])}</b></div>` : ""; }).join("");
+    tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, at > W / 2 ? at - tip.offsetWidth - 12 : at + 12)) + "px";
+  };
+  svg.onpointerleave = () => { tip.hidden = true; cx.setAttribute("visibility", "hidden"); };
+}
+
+const seg = (id, opt, val, set) => { const el = $(id); el.innerHTML = Object.entries(opt).map(([k, l]) => `<button data-v="${k}" data-l="${l}" aria-pressed="${k === val}">${l}</button>`).join(""); Gaya.seg(el); el.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; for (const x of el.querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b)); set(b.dataset.v); }; };
+seg("met", METRIC, met, (v) => { met = v; if (D) chart(); });
+Gaya.fluid($("acc"), "tr[data-href], tr.g"); $("acc").addEventListener("click", (e) => { const g = e.target.closest("tr.g"); if (g) return lipat(g); const r = e.target.closest("tr[data-href]"); if (r && !e.target.closest("a")) open(r.dataset.href, "_blank", "noreferrer"); });
+let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => D && chart(), 60); }).observe($("chart"));
+const app = Gaya.app("Home", draw);
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  const r = await fetch("/api/akun/refresh", { method: "POST", headers: { "x-token": TOKEN } }).catch(() => null);
+  if (r?.status === 403) return location.reload();   // server sudah dinyalakan ulang, token lama
+  if (!r) $("go").disabled = false;
+  app.load();
+};
+</script>
+</body>
+</html>
