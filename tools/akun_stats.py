@@ -141,8 +141,9 @@ async def youtube(ctx, h):
     if not cid:
         raise RuntimeError("channel tidak terbaca")
     # Baris info di kepala channel: "153 subscribers, 56 videos", dan mulai seribu "1.27 thousand subscribers". Channel baru tanpa subscriber: hanya "1 video".
-    i = t.find('"metadataRows"')
-    head = t[i:i + 6000] if i >= 0 else ""
+    # Hanya dari bagian "header" data halaman: video di tab utama juga punya "metadataRows", dan urutannya di halaman berubah-ubah.
+    m = re.search(r"var ytInitialData = ", t)
+    head = json.dumps(json.JSONDecoder().raw_decode(t, m.end())[0].get("header"), ensure_ascii=False, separators=(",", ":")) if m else ""
     subs, vids = first(r'"accessibilityLabel":"([\d.,]+(?: ?[KMB]| thousand| million| billion)?) subscribers?', head), first(r'"accessibilityLabel":"(?:[^"]*subscribers?, )?([\d.,]+(?: ?[KMB]| thousand| million| billion)?) videos?"', head)
     if not subs and not vids:
         raise RuntimeError("info channel tidak terbaca")
